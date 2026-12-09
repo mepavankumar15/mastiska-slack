@@ -1,0 +1,30 @@
+{
+  "name": "Mastiska — AI Second Brain",
+  "short_name": "Mastiska",
+  "description": "Your personal AI second brain — notes, tasks, gym, money, habits",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%238b5cf6'/><text y='140' x='30' font-size='140' font-family='system-ui'>🧠</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%238b5cf6'/><text y='380' x='60' font-size='380' font-family='system-ui'>🧠</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "lifestyle"],
+  "shortcuts": [
+    { "name": "Tasks", "url": "/?section=tasks", "description": "View today's tasks" },
+    { "name": "Add Note", "url": "/?section=home", "description": "Quick note capture" },
+    { "name": "Log Expense", "url": "/?section=money", "description": "Log an expense" }
+  ]
+}

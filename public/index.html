@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mastiska">
+<link rel="manifest" href="/manifest.json">
+<title>Mastiska</title>
+<style>
+:root{--bg:#09090b;--surface:#18181b;--surface2:#27272a;--border:#3f3f46;--accent:#8b5cf6;--text:#fafafa;--muted:#a1a1aa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;gap:0}
+#app{display:none;flex-direction:column;height:100%;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+header h1{font-size:18px;font-weight:700}
+#greeting{font-size:12px;color:var(--muted);margin-top:1px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+nav.bot{display:flex;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 12px;gap:2px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:10px;font-weight:500;transition:color .15s}
+.nb .i{font-size:20px;line-height:1}
+.nb.on{color:var(--accent)}
+.sec{display:none;padding:16px;min-height:100%}
+.sec.on{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.ct{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.stat .v{font-size:28px;font-weight:700;line-height:1}
+.stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+.pb{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:8px 0}
+.pb .f{height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.ti{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--surface2)}
+.ti:last-child{border-bottom:none}
+.ti input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.ti label{flex:1;font-size:14px;cursor:pointer;line-height:1.4}
+.ti.done label{text-decoration:line-through;color:var(--muted)}
+input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:none;line-height:1.5}
+select option{background:var(--surface2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s;width:100%;margin-top:10px;font-family:inherit}
+.btn:active{opacity:.7}
+.p{background:var(--accent);color:#fff}
+.g{background:var(--surface2);color:var(--text)}
+.d{background:transparent;color:var(--err);border:1px solid var(--border)}
+.sm{padding:7px 12px;font-size:13px;width:auto;margin-top:0}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rr{display:flex;gap:8px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mb{padding:14px 10px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:border-color .15s,background .15s;font-family:inherit}
+.mb:active{opacity:.7}
+.mb.on{border-color:var(--accent);background:rgba(139,92,246,.12)}
+.hg{overflow-x:auto;padding-bottom:4px}
+.hr{display:grid;grid-template-columns:90px repeat(7,30px);gap:4px;align-items:center;margin-bottom:6px;min-width:320px}
+.hn{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd{width:28px;height:28px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.hd.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+.hh{display:grid;grid-template-columns:90px repeat(7,30px);gap:4px;margin-bottom:4px;min-width:320px}
+.hh span{width:28px;text-align:center;font-size:10px;color:var(--muted)}
+.hh span:first-child{width:90px;text-align:left;font-size:10px;color:var(--muted)}
+.cr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cl{width:85px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.cbw{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.cb{height:100%;border-radius:4px}
+.ca{width:60px;text-align:right;font-size:13px;font-weight:600;flex-shrink:0}
+.mg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:border-color .15s}
+.mc:active{opacity:.8}
+.mc .i{font-size:28px}
+.mc .l{font-size:13px;font-weight:600}
+.mc:hover{border-color:var(--accent)}
+.ri{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface2)}
+.ri:last-child{border-bottom:none}
+.rw{font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;flex-shrink:0}
+.rt{flex:1;font-size:14px}
+.nb2{font-size:13px;line-height:1.6;padding:12px;background:var(--surface2);border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.nd{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px}
+.lbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 24px;width:100%;max-width:360px}
+.lbox h2{font-size:22px;font-weight:700;margin-bottom:6px;text-align:center}
+.lbox p{color:var(--muted);font-size:13px;text-align:center;margin-bottom:24px}
+.em{color:var(--err);font-size:13px;text-align:center;min-height:18px;margin-top:6px}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sh h2{font-size:18px;font-weight:700}
+.bk{background:transparent;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 0;font-family:inherit}
+.emp{color:var(--muted);font-size:14px;text-align:center;padding:32px 0}
+.gl{font-size:13px;line-height:1.6;white-space:pre-wrap;padding:10px;background:var(--surface2);border-radius:8px;margin-bottom:8px}
+.gd{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px}
+.li{padding:10px 0;border-bottom:1px solid var(--surface2)}
+.li:last-child{border-bottom:none}
+.li a{color:var(--accent);font-size:13px;word-break:break-all}
+.ld{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.ii{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid var(--surface2);font-size:14px;line-height:1.4}
+.ii:last-child{border-bottom:none}
+.rv{font-size:14px;line-height:1.7;white-space:pre-wrap}
+.sp{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <h2>🧠 Mastiska</h2>
+    <p>Your AI Second Brain</p>
+    <input type="password" id="pwd" placeholder="Password" autocomplete="current-password" style="margin-bottom:0">
+    <button class="btn p" onclick="login()">Sign In</button>
+    <div class="em" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div>
+      <h1>🧠 Mastiska</h1>
+      <div id="greeting"></div>
+    </div>
+    <button class="btn g sm" onclick="go('search')" style="margin:0">🔍 Search</button>
+  </header>
+  <main id="main">
+
+    <!-- Home -->
+    <div class="sec on" id="s-home">
+      <div class="stats">
+        <div class="stat"><div class="v" id="st-tasks">—</div><div class="l">Tasks done</div></div>
+        <div class="stat"><div class="v" id="st-spend">—</div><div class="l">Spent today</div></div>
+      </div>
+      <div class="card">
+        <div class="ct">Today's Tasks</div>
+        <div class="pb"><div class="f" id="tp" style="width:0%"></div></div>
+        <div id="hl"></div>
+      </div>
+      <div class="card" id="rem-card" style="display:none">
+        <div class="ct">Next Reminder</div>
+        <div id="rem-txt"></div>
+      </div>
+      <div class="card">
+        <div class="ct">Quick Note</div>
+        <textarea id="qn" placeholder="Capture a thought..." rows="3"></textarea>
+        <button class="btn p" onclick="qNote()">Save Note</button>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="sec" id="s-tasks">
+      <div class="sh"><h2>✅ Tasks</h2>
+        <button class="btn g sm" id="td-btn" onclick="toggleDay()" style="margin:0">Today</button>
+      </div>
+      <div class="card">
+        <div class="ct" id="td-lbl">Today</div>
+        <div id="tl"><div class="sp">Loading...</div></div>
+      </div>
+      <div class="card">
+        <div class="ct">Add Tasks</div>
+        <textarea id="nt" placeholder="One per line or semicolon-separated" rows="3"></textarea>
+        <div class="r2">
+          <button class="btn g" onclick="addTasks(false)" style="margin:0">+ Tomorrow</button>
+          <button class="btn p" onclick="addTasks(true)" style="margin:0">+ Today</button>
+        </div>
+        <button class="btn g" onclick="carryTasks()" style="margin-top:8px">➡ Carry unfinished</button>
+      </div>
+    </div>
+
+    <!-- Gym -->
+    <div class="sec" id="s-gym">
+      <div class="sh"><h2>💪 Gym</h2></div>
+      <div class="card">
+        <div class="ct">Muscle Group</div>
+        <div class="mg" id="mgrid"></div>
+        <textarea id="gex" placeholder="e.g. bench 80kg 4x8, incline 60kg 3x10" rows="3"></textarea>
+        <button class="btn p" onclick="logGym()">Log Workout</button>
+        <div class="r2" style="margin-top:8px">
+          <button class="btn g" onclick="logPR()" style="margin:0">🏆 PR</button>
+          <button class="btn g" onclick="logWt()" style="margin:0">⚖️ Weight</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Logs</div>
+        <select id="gv" onchange="loadGym()" style="margin-bottom:10px">
+          <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
+          <option value="week">This Week</option>
+        </select>
+        <div id="glogs"><div class="sp">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- Money -->
+    <div class="sec" id="s-money">
+      <div class="sh"><h2>💸 Money</h2></div>
+      <div class="card">
+        <div class="ct">Add Expense</div>
+        <div class="r2">
+          <input type="number" id="ea" placeholder="Amount ₹" inputmode="decimal" style="margin:0">
+          <select id="ec" style="margin:0">
+            <option value="food">🍽 Food</option>
+            <option value="transport">🚌 Transport</option>
+            <option value="shopping">🛍 Shopping</option>
+            <option value="health">💊 Health</option>
+            <option value="entertainment">🎬 Entertainment</option>
+            <option value="bills">📃 Bills</option>
+            <option value="gym">💪 Gym</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+        <input type="text" id="en" placeholder="Note (optional)" style="margin-top:8px">
+        <div class="rr" style="margin-top:8px">
+          <button class="btn p" onclick="addExp()" style="flex:3;margin:0">Add</button>
+          <button class="btn g" onclick="undoExp()" style="flex:1;margin:0">↩</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="ct" id="ep-lbl" style="margin:0">This Month</div>
+          <div class="rr">
+            <button class="btn g sm" onclick="loadExp('week')" style="margin:0">Week</button>
+            <button class="btn g sm" onclick="loadExp('month')" style="margin:0">Month</button>
+          </div>
+        </div>
+        <div class="stat" style="margin-bottom:12px"><div class="v" id="et">₹0</div><div class="l">Total</div></div>
+        <div id="ebd"></div>
+      </div>
+    </div>
+
+    <!-- More -->
+    <div class="sec" id="s-more">
+      <div class="sh"><h2>⋯ More</h2></div>
+      <div class="mg2">
+        <div class="mc" onclick="go('notes')"><div class="i">📝</div><div class="l">Notes</div></div>
+        <div class="mc" onclick="go('habits')"><div class="i">📈</div><div class="l">Habits</div></div>
+        <div class="mc" onclick="go('reminders')"><div class="i">⏰</div><div class="l">Reminders</div></div>
+        <div class="mc" onclick="go('ideas')"><div class="i">💡</div><div class="l">Ideas</div></div>
+        <div class="mc" onclick="go('links')"><div class="i">🔗</div><div class="l">Links</div></div>
+        <div class="mc" onclick="go('review')"><div class="i">📊</div><div class="l">Review</div></div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="sec" id="s-notes">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>📝 Notes</h2></div>
+      <div class="card">
+        <div class="ct">New Note</div>
+        <textarea id="note-t" placeholder="Write anything..." rows="4"></textarea>
+        <button class="btn p" onclick="saveNote()">Save</button>
+      </div>
+      <div id="notes-l"><div class="sp">Loading...</div></div>
+    </div>
+
+    <!-- Habits -->
+    <div class="sec" id="s-habits">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>📈 Habits</h2></div>
+      <div class="card">
+        <div class="ct">Log Today</div>
+        <div class="r2">
+          <input type="text" id="hn" placeholder="Habit (e.g. water)" style="margin:0">
+          <input type="text" id="hv" placeholder="Value or leave blank" style="margin:0">
+        </div>
+        <button class="btn p" onclick="logHabit()">Log</button>
+      </div>
+      <div class="card">
+        <div class="ct">This Week</div>
+        <div class="hg" id="hgrid"><div class="sp">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div class="sec" id="s-reminders">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>⏰ Reminders</h2></div>
+      <div class="card">
+        <div class="ct">New Reminder</div>
+        <input type="text" id="rw" placeholder="When: '5pm', 'tomorrow 9am', 'in 30m'">
+        <input type="text" id="rt2" placeholder="What to remind you" style="margin-top:8px">
+        <button class="btn p" onclick="addReminder()">Set Reminder</button>
+      </div>
+      <div class="card">
+        <div class="ct">Pending</div>
+        <div id="rl"><div class="sp">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- Ideas -->
+    <div class="sec" id="s-ideas">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>💡 Ideas</h2></div>
+      <div class="card">
+        <div class="ct">Capture Idea</div>
+        <textarea id="it" placeholder="Your idea..." rows="3"></textarea>
+        <div class="r2">
+          <button class="btn g" onclick="saveIdea('idea')" style="margin:0">💡 Content</button>
+          <button class="btn p" onclick="saveIdea('project')" style="margin:0">🚀 Project</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Links -->
+    <div class="sec" id="s-links">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>🔗 Reading List</h2></div>
+      <div class="card">
+        <div class="ct">Save Link</div>
+        <input type="url" id="lu" placeholder="Paste URL" inputmode="url">
+        <button class="btn p" onclick="saveLink()">Save with AI Summary</button>
+      </div>
+      <div id="ll"><div class="sp">Loading...</div></div>
+    </div>
+
+    <!-- Review -->
+    <div class="sec" id="s-review">
+      <div class="sh"><button class="bk" onclick="go('more')">← More</button><h2>📊 Weekly Review</h2></div>
+      <div class="card">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">AI summary of your week — tasks, gym, spending, habits & notes.</p>
+        <button class="btn p" onclick="genReview()" id="rbtn">Generate Review</button>
+      </div>
+      <div id="rv"></div>
+    </div>
+
+    <!-- Search -->
+    <div class="sec" id="s-search">
+      <div class="sh"><button class="bk" onclick="go('home')">← Home</button><h2>🔍 Search</h2></div>
+      <div class="card" style="padding-bottom:6px">
+        <div class="rr">
+          <input type="search" id="sq" placeholder="Search vault..." onkeydown="if(event.key==='Enter')doSearch()" style="margin:0">
+          <button class="btn p sm" onclick="doSearch()" style="margin:0">Go</button>
+        </div>
+      </div>
+      <div id="sr"></div>
+    </div>
+
+  </main>
+  <nav class="bot">
+    <button class="nb on" data-s="home" onclick="go('home')"><span class="i">🏠</span>Home</button>
+    <button class="nb" data-s="tasks" onclick="go('tasks')"><span class="i">✅</span>Tasks</button>
+    <button class="nb" data-s="gym" onclick="go('gym')"><span class="i">💪</span>Gym</button>
+    <button class="nb" data-s="money" onclick="go('money')"><span class="i">💸</span>Money</button>
+    <button class="nb" data-s="more" onclick="go('more')"><span class="i">⋯</span>More</button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var KEY='', showTomorrow=false, selMuscle='';
+var MUSCLES={chest:'Chest & Triceps',back:'Back & Biceps',legs:'Legs',fullbody:'Full Body',shoulders:'Shoulders',arms:'Arms',core:'Core',cardio:'Cardio'};
+var COLORS=['#8b5cf6','#06b6d4','#f59e0b','#22c55e','#ef4444','#ec4899','#f97316','#a1a1aa'];
+
+// API
+async function api(m,p,b){
+  try{
+    var r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json','Authorization':'Bearer '+KEY},body:b?JSON.stringify(b):undefined});
+    if(r.status===401){showLogin();return null;}
+    return await r.json();
+  }catch(e){toast('Network error');return null;}
+}
+
+// Toast
+var tt;
+function toast(msg,d){
+  var e=document.getElementById('toast');
+  e.textContent=msg;e.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),d||2500);
+}
+
+// Auth
+function showLogin(){document.getElementById('login').style.display='flex';document.getElementById('app').style.display='none';}
+function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';}
+async function login(){
+  var pwd=document.getElementById('pwd').value.trim();
+  var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pwd})});
+  if(r.ok){KEY=pwd;try{localStorage.setItem('mk',pwd);}catch(_){}document.getElementById('lerr').textContent='';showApp();boot();}
+  else document.getElementById('lerr').textContent='Wrong password';
+}
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+
+// Nav
+var NAVMAP={home:'home',tasks:'tasks',gym:'gym',money:'money',more:'more',notes:'more',habits:'more',reminders:'more',ideas:'more',links:'more',review:'more',search:'home'};
+function go(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  var el=document.getElementById('s-'+id);
+  if(el){el.classList.add('on');el.scrollTop=0;}
+  var nb=NAVMAP[id]||id;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.s===nb));
+  if(id==='home')loadHome();
+  else if(id==='tasks')loadTasks();
+  else if(id==='gym'){buildMG();loadGym();}
+  else if(id==='money')loadExp('month');
+  else if(id==='notes')loadNotes();
+  else if(id==='habits')loadHabits();
+  else if(id==='reminders')loadReminders();
+  else if(id==='links')loadLinks();
+}
+
+// Home
+async function loadHome(){
+  var d=await api('GET','/home');if(!d)return;
+  document.getElementById('greeting').textContent=d.greeting+' · '+fmtDate(d.date);
+  var {total,done,items}=d.tasks;
+  document.getElementById('st-tasks').textContent=done+'/'+(total||0);
+  document.getElementById('st-spend').textContent='₹'+(d.spending.today||0);
+  document.getElementById('tp').style.width=(total?Math.round(done/total*100):0)+'%';
+  var hl=document.getElementById('hl');
+  if(!items.length){hl.innerHTML='<div class="emp">No tasks today.</div>';return;}
+  hl.innerHTML=items.slice(0,5).map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="qToggle(${i+1},this.checked)" id="h${i}"><label for="h${i}">${esc(t.text)}</label></div>`).join('')+(items.length>5?`<div style="color:var(--muted);font-size:12px;padding:8px 0">+${items.length-5} more → Tasks tab</div>`:'');
+  var rc=document.getElementById('rem-card');
+  if(d.nextReminder){rc.style.display='';document.getElementById('rem-txt').innerHTML=`<div class="rw">⏰ ${d.nextReminder.when}</div><div class="rt">${esc(d.nextReminder.text)}</div>`;}
+  else rc.style.display='none';
+}
+async function qToggle(n,checked){await api('POST','/tasks/done',{which:[n],undo:!checked});loadHome();}
+async function qNote(){
+  var t=document.getElementById('qn').value.trim();if(!t)return;
+  var r=await api('POST','/notes',{text:t});
+  if(r?.ok){toast('📝 Saved');document.getElementById('qn').value='';}else toast('Failed');
+}
+
+// Tasks
+async function loadTasks(){
+  var date=showTomorrow?od(1):od(0);
+  document.getElementById('td-lbl').textContent=(showTomorrow?'Tomorrow':'Today')+' ('+fmtDate(date)+')';
+  document.getElementById('td-btn').textContent=showTomorrow?'Tomorrow':'Today';
+  var d=await api('GET','/tasks?date='+date);if(!d)return;
+  var el=document.getElementById('tl');
+  if(!d.tasks.length){el.innerHTML='<div class="emp">No tasks yet.</div>';return;}
+  el.innerHTML=d.tasks.map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i+1},this.checked)" id="tk${i}"><label for="tk${i}">${esc(t.text)}</label></div>`).join('');
+}
+function toggleDay(){showTomorrow=!showTomorrow;loadTasks();}
+async function toggleTask(n,checked){if(!showTomorrow){await api('POST','/tasks/done',{which:[n],undo:!checked});loadTasks();}}
+async function addTasks(today){
+  var raw=document.getElementById('nt').value.trim();if(!raw)return;
+  var items=raw.split(/\n|;/).map(s=>s.trim()).filter(Boolean);
+  var r=await api('POST','/tasks',{items,forToday:today});
+  if(r?.ok){toast('Tasks added');document.getElementById('nt').value='';loadTasks();}else toast(r?.error||'Failed');
+}
+async function carryTasks(){
+  var r=await api('POST','/tasks/carry');
+  if(r?.ok)toast('➡ Moved '+r.moved+' task'+(r.moved===1?'':'s')+' to tomorrow');
+  else toast(r?.error||'Nothing to carry');
+}
+
+// Gym
+function buildMG(){
+  document.getElementById('mgrid').innerHTML=Object.entries(MUSCLES).map(([k,v])=>`<button class="mb ${selMuscle===k?'on':''}" onclick="pickM('${k}')">${v}</button>`).join('');
+}
+function pickM(k){selMuscle=selMuscle===k?'':k;buildMG();}
+async function logGym(){
+  var c=document.getElementById('gex').value.trim();if(!c){toast('Enter exercises');return;}
+  var r=await api('POST','/gym',{muscle:selMuscle||undefined,content:c});
+  if(r?.ok){toast('💪 Logged'+(r.muscleLabel?' · '+r.muscleLabel:''));document.getElementById('gex').value='';selMuscle='';buildMG();loadGym();}
+  else toast(r?.error||'Failed');
+}
+async function logPR(){
+  var c=document.getElementById('gex').value.trim()||prompt('PR (e.g. bench 100kg):');if(!c)return;
+  var r=await api('POST','/gym',{content:c,type:'pr'});
+  if(r?.ok)toast('🏆 PR logged');else toast('Failed');
+}
+async function logWt(){
+  var c=document.getElementById('gex').value.trim()||prompt('Weight (e.g. 72kg):');if(!c)return;
+  var r=await api('POST','/gym',{content:c,type:'weight'});
+  if(r?.ok)toast('⚖️ Weight logged');else toast('Failed');
+}
+async function loadGym(){
+  var v=document.getElementById('gv').value;
+  var d=await api('GET','/gym?view='+v);
+  var el=document.getElementById('glogs');
+  if(!d?.parts?.length){el.innerHTML='<div class="emp">No workouts logged.</div>';return;}
+  el.innerHTML=d.parts.map(p=>`<div><div class="gd">${fmtDate(p.date)}</div><div class="gl">${esc(p.content)}</div></div>`).join('');
+}
+
+// Money
+async function loadExp(period){
+  document.getElementById('ep-lbl').textContent=period==='week'?'Last 7 Days':'This Month';
+  var d=await api('GET','/expenses?period='+period);if(!d)return;
+  document.getElementById('et').textContent='₹'+Math.round(d.total);
+  var cats=Object.entries(d.byCategory).sort((a,b)=>b[1]-a[1]);
+  var mx=cats[0]?.[1]||1;
+  document.getElementById('ebd').innerHTML=cats.map(([cat,amt],i)=>`<div class="cr"><div class="cl">${cat}</div><div class="cbw"><div class="cb" style="width:${Math.round(amt/mx*100)}%;background:${COLORS[i%COLORS.length]}"></div></div><div class="ca">₹${Math.round(amt)}</div></div>`).join('')||'<div class="emp">No expenses yet.</div>';
+}
+async function addExp(){
+  var a=parseFloat(document.getElementById('ea').value),c=document.getElementById('ec').value,n=document.getElementById('en').value.trim();
+  if(!a||isNaN(a)){toast('Enter amount');return;}
+  var r=await api('POST','/expenses',{amount:a,category:c,note:n});
+  if(r?.ok){toast('💸 ₹'+a+' '+c+' saved');document.getElementById('ea').value='';document.getElementById('en').value='';loadExp('month');}else toast(r?.error||'Failed');
+}
+async function undoExp(){
+  var r=await api('DELETE','/expenses/last');
+  if(r?.ok){toast('↩ Undone');loadExp('month');}else toast(r?.message||'Nothing to undo');
+}
+
+// Notes
+async function loadNotes(){
+  var d=await api('GET','/notes');
+  var el=document.getElementById('notes-l');
+  if(!d?.notes?.length){el.innerHTML='<div class="emp">No notes this week.</div>';return;}
+  el.innerHTML=d.notes.map(n=>`<div class="card"><div class="nd">${fmtDate(n.date)}</div><div class="nb2">${esc(n.content)}</div></div>`).join('');
+}
+async function saveNote(){
+  var t=document.getElementById('note-t').value.trim();if(!t)return;
+  var r=await api('POST','/notes',{text:t});
+  if(r?.ok){toast('📝 Saved');document.getElementById('note-t').value='';loadNotes();}else toast('Failed');
+}
+
+// Habits
+async function loadHabits(){
+  var d=await api('GET','/habits');
+  var el=document.getElementById('hgrid');
+  if(!d?.grid?.length){el.innerHTML='<div class="emp">No habits tracked yet.</div>';return;}
+  var days=d.days.map(dt=>dt.slice(5));
+  el.innerHTML=`<div class="hh"><span>Habit</span>${days.map(d=>`<span>${d}</span>`).join('')}</div>`+
+    d.grid.map(row=>`<div class="hr"><div class="hn">${esc(row.name)}</div>${row.days.map(day=>`<div class="hd ${day.logged?'ok':''}">${day.logged?'✓':''}</div>`).join('')}</div>`).join('');
+}
+async function logHabit(){
+  var n=document.getElementById('hn').value.trim(),v=document.getElementById('hv').value.trim()||'✓';
+  if(!n){toast('Enter habit name');return;}
+  var r=await api('POST','/habits',{name:n,value:v});
+  if(r?.ok){toast('📈 '+n+' logged');document.getElementById('hn').value='';document.getElementById('hv').value='';loadHabits();}else toast('Failed');
+}
+
+// Reminders
+async function loadReminders(){
+  var d=await api('GET','/reminders');
+  var el=document.getElementById('rl');
+  if(!d?.reminders?.length){el.innerHTML='<div class="emp">No pending reminders.</div>';return;}
+  el.innerHTML=d.reminders.map(r=>`<div class="ri"><div class="rw">⏰ ${r.when}</div><div class="rt">${esc(r.text)}</div><button class="btn d sm" onclick="cancelR(${r.n})" style="margin:0;width:auto;padding:6px 10px">✕</button></div>`).join('');
+}
+async function addReminder(){
+  var w=document.getElementById('rw').value.trim(),t=document.getElementById('rt2').value.trim();
+  if(!w||!t){toast('Fill both fields');return;}
+  var r=await api('POST','/reminders',{when:w,text:t});
+  if(r?.ok){toast('⏰ Set for '+r.when);document.getElementById('rw').value='';document.getElementById('rt2').value='';loadReminders();}else toast(r?.error||'Failed');
+}
+async function cancelR(n){
+  var r=await api('DELETE','/reminders/'+n);
+  if(r?.ok){toast('Cancelled');loadReminders();}else toast('Failed');
+}
+
+// Ideas
+async function saveIdea(type){
+  var t=document.getElementById('it').value.trim();if(!t){toast('Enter idea');return;}
+  var r=await api('POST','/ideas',{text:t,type});
+  if(r?.ok){toast(type==='project'?'🚀 Project saved':'💡 Idea saved');document.getElementById('it').value='';}else toast('Failed');
+}
+
+// Links
+async function loadLinks(){
+  var d=await api('GET','/links');
+  var el=document.getElementById('ll');
+  if(!d?.content){el.innerHTML='<div class="emp">No saved links yet.</div>';return;}
+  var lines=d.content.split('\n'),items=[],cur=null;
+  for(var ln of lines){
+    var m=ln.match(/^- \[(.+?)\]\((.+?)\)/);
+    if(m){if(cur)items.push(cur);cur={title:m[1],url:m[2],desc:''};}
+    else if(cur&&ln.trim()&&!ln.startsWith('#'))cur.desc+=(cur.desc?'\n':'')+ln.trim();
+  }
+  if(cur)items.push(cur);
+  if(!items.length){el.innerHTML='<div class="card"><div class="emp">No saved links yet.</div></div>';return;}
+  el.innerHTML='<div class="card">'+items.reverse().slice(0,20).map(it=>`<div class="li"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title||it.url)}</a>${it.desc?`<div class="ld">${esc(it.desc.slice(0,120))}</div>`:''}</div>`).join('')+'</div>';
+}
+async function saveLink(){
+  var u=document.getElementById('lu').value.trim();if(!u){toast('Enter URL');return;}
+  toast('Saving & summarizing...',8000);
+  var r=await api('POST','/links',{url:u});
+  if(r?.ok){toast('🔗 Saved');document.getElementById('lu').value='';loadLinks();}else toast(r?.message||'Failed');
+}
+
+// Review
+async function genReview(){
+  var btn=document.getElementById('rbtn');btn.textContent='Generating...';btn.disabled=true;
+  var r=await api('POST','/review');
+  btn.textContent='Generate Review';btn.disabled=false;
+  if(r?.ok)document.getElementById('rv').innerHTML=`<div class="card"><div class="rv">${esc(r.text)}</div></div>`;
+  else toast(r?.error||'Failed');
+}
+
+// Search
+async function doSearch(){
+  var q=document.getElementById('sq').value.trim();if(!q)return;
+  document.getElementById('sr').innerHTML='<div class="sp">Searching...</div>';
+  var r=await api('GET','/search?q='+encodeURIComponent(q));
+  document.getElementById('sr').innerHTML=r?.result?`<div class="card"><pre style="font-size:12px;white-space:pre-wrap;line-height:1.6">${esc(r.result)}</pre></div>`:'<div class="emp">No results</div>';
+}
+
+// Utils
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(d){if(!d)return'';return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'});}
+function od(n){return new Date(Date.now()+5.5*3600000+n*86400000).toISOString().slice(0,10);}
+
+function boot(){loadHome();buildMG();}
+
+// Init
+(function(){
+  var k='';try{k=localStorage.getItem('mk')||'';}catch(_){}
+  if(k){KEY=k;showApp();boot();}
+  else showLogin();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

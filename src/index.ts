@@ -1,3 +1,5 @@
+import express from "express";
+import path from "path";
 import "dotenv/config";
 import { App } from "@slack/bolt";
 import Groq from "groq-sdk";
@@ -1256,12 +1258,339 @@ async function runSchedulerTick() {
   }
 }
 
-// ── Health check server (cloud hosts expect an open port + uptime pinger hits it) ──
-import { createServer } from "http";
-createServer((_req, res) => { res.writeHead(200); res.end("Mastiska is running"); })
-  .listen(Number(process.env.PORT) || 8000);
+// ── Web Dashboard (Express) ───────────────────────────────────────
+// Helper: safely convert an Express query param to string
+const qp = (v: any, d = ""): string => typeof v === "string" ? v : d;
+
+const APP_PASSWORD = process.env.APP_PASSWORD || "";
+const webApp = express();
+webApp.use(express.json());
+webApp.use(express.static(path.join(__dirname, "../public")));
+
+function greet(): string {
+  const h = parseInt(istTime().split(":")[0]);
+  if (h < 5)  return "Still up? 🌙";
+  if (h < 12) return "Good morning ☀️";
+  if (h < 17) return "Good afternoon 🌤";
+  if (h < 21) return "Good evening 🌆";
+  return "Good night 🌙";
+}
+
+function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction): void {
+  if (!APP_PASSWORD) { next(); return; }
+  const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (token !== APP_PASSWORD) { res.status(401).json({ error: "Unauthorized" }); return; }
+  next();
+}
+
+// ── Auth ──────────────────────────────────────────────────────────
+webApp.post("/api/auth", (req, res) => {
+  const { password } = req.body ?? {};
+  if (!APP_PASSWORD || password === APP_PASSWORD) res.json({ ok: true });
+  else res.status(401).json({ error: "Wrong password" });
+});
+
+// ── Home (dashboard overview) ─────────────────────────────────────
+webApp.get("/api/home", requireAuth, async (_req, res) => {
+  try {
+    const today = istDate(0);
+    const ym = today.slice(0, 7);
+
+    const tf = await vaultRead(`Todos/${today}.md`);
+    const taskList = tf ? parseTasks(tf.content) : [];
+    const done  = taskList.filter(t => t.done).length;
+    const total = taskList.length;
+
+    const ef = await vaultRead(`Expenses/${ym}.md`);
+    const todayExps = ef ? parseExpenses(ef.content).filter(e => e.date === today) : [];
+    const todayTotal = todayExps.reduce((s, e) => s + e.amount, 0);
+
+    const nextRem = [...reminders].sort((a, b) => a.whenMs - b.whenMs)[0] ?? null;
+
+    res.json({
+      greeting: greet(),
+      date: today,
+      tasks: { done, total, items: taskList.slice(0, 5) },
+      spending: { today: Math.round(todayTotal) },
+      nextReminder: nextRem ? { when: fmtIST(nextRem.whenMs), text: nextRem.text } : null,
+    });
+  } catch {
+    res.json({ greeting: greet(), date: istDate(0), tasks: { done: 0, total: 0, items: [] }, spending: { today: 0 }, nextReminder: null });
+  }
+});
+
+// ── Tasks ─────────────────────────────────────────────────────────
+webApp.get("/api/tasks", requireAuth, async (req, res) => {
+  try {
+    const date = qp(req.query.date, istDate(0));
+    const f = await vaultRead(`Todos/${date}.md`);
+    res.json({ date, tasks: f ? parseTasks(f.content) : [] });
+  } catch { res.json({ tasks: [] }); }
+});
+
+webApp.post("/api/tasks", requireAuth, async (req, res) => {
+  try {
+    const { items, forToday } = req.body ?? {};
+    if (!Array.isArray(items) || !items.length) { res.json({ error: "No items" }); return; }
+    const date = istDate(forToday ? 0 : 1);
+    const ok = await appendEntry(`Todos/${date}.md`, `# Tasks — ${date}\n\n`, items.map((t: string) => `- [ ] ${t}`).join("\n"));
+    res.json({ ok, date, added: items.length });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+webApp.post("/api/tasks/done", requireAuth, async (req, res) => {
+  try {
+    const { which, undo } = req.body ?? {};
+    const nums: number[] = Array.isArray(which) ? which : [which];
+    const result = await markDone(istDate(0), nums, undo ?? false);
+    if (!result) { res.json({ error: "No tasks today" }); return; }
+    res.json({ ok: result.ok, done: result.done, total: result.total });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+webApp.post("/api/tasks/carry", requireAuth, async (req, res) => {
+  try {
+    const today = istDate(0);
+    const tmrw  = istDate(1);
+    const tasks = await loadTasks(today);
+    if (!tasks.length) { res.json({ error: "No tasks today" }); return; }
+    const have = new Set((await loadTasks(tmrw)).map(t => t.text.toLowerCase()));
+    const items = tasks.filter(t => !t.done && !have.has(t.text.toLowerCase())).map(t => t.text);
+    if (!items.length) { res.json({ ok: true, moved: 0 }); return; }
+    const ok = await appendEntry(`Todos/${tmrw}.md`, `# Tasks — ${tmrw}\n\n`, items.map(t => `- [ ] ${t}`).join("\n"));
+    res.json({ ok, moved: items.length });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Expenses ──────────────────────────────────────────────────────
+webApp.get("/api/expenses", requireAuth, async (req, res) => {
+  try {
+    const period = qp(req.query.period, "month");
+    const today = istDate(0);
+    const ym = today.slice(0, 7);
+    const f = await vaultRead(`Expenses/${ym}.md`);
+    const all = f ? parseExpenses(f.content) : [];
+    const cutoff = period === "week"
+      ? istDate(-6)
+      : ym + "-01";
+    const filtered = all.filter(e => e.date >= cutoff);
+    const total = filtered.reduce((s, e) => s + e.amount, 0);
+    const byCategory: Record<string, number> = {};
+    for (const e of filtered) byCategory[e.cat] = (byCategory[e.cat] || 0) + e.amount;
+    res.json({ total: Math.round(total), byCategory, entries: filtered.slice(-20).reverse() });
+  } catch { res.json({ total: 0, byCategory: {}, entries: [] }); }
+});
+
+webApp.post("/api/expenses", requireAuth, async (req, res) => {
+  try {
+    const { amount, category, note } = req.body ?? {};
+    if (!amount || isNaN(Number(amount))) { res.json({ error: "Invalid amount" }); return; }
+    const ym = istDate(0).slice(0, 7);
+    const ok = await appendEntry(`Expenses/${ym}.md`, `# Expenses — ${ym}\n\n`,
+      `- ${istDate(0)} | ${Number(amount)} | ${(category || "misc").replace(/\|/g, "")} | ${(note || "").replace(/\|/g, "")}`);
+    res.json({ ok });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+webApp.delete("/api/expenses/last", requireAuth, async (req, res) => {
+  try {
+    const ym = istDate(0).slice(0, 7);
+    const f = await vaultRead(`Expenses/${ym}.md`);
+    if (!f) { res.json({ ok: false, message: "Nothing to undo" }); return; }
+    const lines = f.content.split("\n");
+    let idx = -1;
+    lines.forEach((l, i) => { if (/^- \d{4}-\d{2}-\d{2} \|/.test(l)) idx = i; });
+    if (idx < 0) { res.json({ ok: false, message: "Nothing to undo" }); return; }
+    lines.splice(idx, 1);
+    const ok = await vaultWrite(`Expenses/${ym}.md`, lines.join("\n").trimEnd(), false);
+    res.json({ ok });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Gym ───────────────────────────────────────────────────────────
+webApp.get("/api/gym", requireAuth, async (req, res) => {
+  try {
+    const view = qp(req.query.view, "today");
+    const today = istDate(0);
+    const days = view === "week"
+      ? [0,-1,-2,-3,-4,-5,-6].map(o => istDate(o))
+      : [view === "yesterday" ? istDate(-1) : today];
+    const parts: { date: string; content: string }[] = [];
+    for (const d of days) {
+      const f = await vaultRead(`Gym/${d}.md`);
+      if (f?.content.trim()) parts.push({ date: d, content: f.content.replace(/^# .+\n/, "").trim() });
+    }
+    res.json({ parts });
+  } catch { res.json({ parts: [] }); }
+});
+
+webApp.post("/api/gym", requireAuth, async (req, res) => {
+  try {
+    const { muscle, content, type } = req.body ?? {};
+    if (!content) { res.json({ error: "No content" }); return; }
+    const date = istDate(0);
+    const muscleLabel = muscle ? (MUSCLE_GROUPS[muscle] || muscle) : null;
+    let entry: string;
+    if (type === "pr")     entry = `\n### ${istTime()}\n🏆 PR: ${content}`;
+    else if (type === "weight") entry = `\n### ${istTime()}\n⚖️ Weight: ${content}`;
+    else entry = `\n### ${istTime()}\n${muscleLabel ? `[${muscleLabel}] ` : ""}${content}`;
+    const ok = await appendEntry(`Gym/${date}.md`, `# Workout — ${date}\n`, entry);
+    res.json({ ok, muscleLabel });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Habits ────────────────────────────────────────────────────────
+webApp.get("/api/habits", requireAuth, async (req, res) => {
+  try {
+    const days = [...Array(7)].map((_, i) => istDate(i - 6));
+    const ym = istDate(0).slice(0, 7);
+    const logs = await loadHabits([ym]);
+    const habitMap: Record<string, Record<string, string>> = {};
+    for (const log of logs) {
+      if (!habitMap[log.name]) habitMap[log.name] = {};
+      habitMap[log.name][log.date] = log.value;
+    }
+    const grid = Object.entries(habitMap).map(([name, dayMap]) => ({
+      name,
+      days: days.map(d => ({ date: d, logged: !!dayMap[d], value: dayMap[d] || "" })),
+    }));
+    res.json({ days, grid });
+  } catch { res.json({ days: [], grid: [] }); }
+});
+
+webApp.post("/api/habits", requireAuth, async (req, res) => {
+  try {
+    const { name, value } = req.body ?? {};
+    if (!name) { res.json({ error: "Name required" }); return; }
+    const ym = istDate(0).slice(0, 7);
+    const ok = await appendEntry(`Habits/${ym}.md`, `# Habits — ${ym}\n\n`,
+      `- ${istDate(0)} | ${String(name).toLowerCase().replace(/\|/g, "")} | ${value || "✓"}`);
+    res.json({ ok });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Notes ─────────────────────────────────────────────────────────
+webApp.get("/api/notes", requireAuth, async (req, res) => {
+  try {
+    const files = await loadVault(30000);
+    const days = [...Array(7)].map((_, i) => istDate(i - 6));
+    const notes: { date: string; content: string }[] = [];
+    for (const d of days.reverse()) {
+      const content = files.get(`Notes/${d}.md`);
+      if (content) notes.push({ date: d, content: content.replace(/^# .+\n/, "").trim() });
+    }
+    res.json({ notes });
+  } catch { res.json({ notes: [] }); }
+});
+
+webApp.post("/api/notes", requireAuth, async (req, res) => {
+  try {
+    const { text } = req.body ?? {};
+    if (!text) { res.json({ error: "No text" }); return; }
+    const date = istDate(0);
+    const ok = await appendEntry(`Notes/${date}.md`, `# Daily Notes — ${date}\n`, `\n### ${istTime()}\n${text}`);
+    res.json({ ok });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Reminders ─────────────────────────────────────────────────────
+webApp.get("/api/reminders", requireAuth, (_req, res) => {
+  const sorted = [...reminders].sort((a, b) => a.whenMs - b.whenMs);
+  res.json({ reminders: sorted.map((r, i) => ({ n: i + 1, when: fmtIST(r.whenMs), text: r.text })) });
+});
+
+webApp.post("/api/reminders", requireAuth, async (req, res) => {
+  try {
+    const { when, text } = req.body ?? {};
+    if (!when || !text) { res.json({ error: "Need 'when' and 'text'" }); return; }
+    const parsed = parseWhen(when + " " + text);
+    if (!parsed || parsed.whenMs <= Date.now()) { res.json({ error: "Couldn't parse time" }); return; }
+    const whenMs = Math.ceil(parsed.whenMs / 60000) * 60000;
+    const line = `- [ ] ${fmtIST(whenMs)} | ${text}`;
+    const ok = await appendEntry(REMINDER_FILE, "# Reminders\n\n", line);
+    if (ok) reminders.push({ whenMs, text, line });
+    res.json({ ok, when: fmtIST(whenMs) });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+webApp.delete("/api/reminders/:n", requireAuth, (req, res) => {
+  try {
+    const n = parseInt(qp(req.params.n, "0"));
+    const sorted = [...reminders].sort((a, b) => a.whenMs - b.whenMs);
+    const r = sorted[n - 1];
+    if (!r) { res.json({ error: "Not found" }); return; }
+    reminders = reminders.filter(x => x !== r);
+    markReminder(r.line, "x").catch(() => {});
+    res.json({ ok: true });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Ideas ─────────────────────────────────────────────────────────
+webApp.post("/api/ideas", requireAuth, async (req, res) => {
+  try {
+    const { text, type } = req.body ?? {};
+    if (!text) { res.json({ error: "No text" }); return; }
+    const file = type === "project" ? "Ideas/project-ideas.md" : "Ideas/content-ideas.md";
+    const header = type === "project" ? "# Project Ideas\n\n" : "# Content Ideas\n\n";
+    const ok = await appendEntry(file, header, `- [ ] ${text}  _(${istDate(0)} ${istTime()})_`);
+    res.json({ ok });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Links ─────────────────────────────────────────────────────────
+webApp.get("/api/links", requireAuth, async (_req, res) => {
+  try {
+    const f = await vaultRead("Links/reading-list.md");
+    res.json({ content: f?.content || "" });
+  } catch { res.json({ content: "" }); }
+});
+
+webApp.post("/api/links", requireAuth, async (req, res) => {
+  try {
+    const { url } = req.body ?? {};
+    if (!url) { res.json({ error: "No URL" }); return; }
+    const page = await fetchPage(url);
+    let summary = "";
+    if (page && page.text.length > 200) {
+      try {
+        summary = (await askGroq(
+          "Summarize this web page in 2 short sentences. Plain text, no markdown, no preamble.",
+          `Title: ${page.title}\n\n${page.text}`
+        )).replace(/\s+/g, " ").trim();
+      } catch {}
+    }
+    const title = (page?.title || new URL(url).hostname).replace(/[\[\]]/g, "");
+    const line = `- [ ] [${title}](${url})${summary ? ` — ${summary}` : ""}  _(${istDate(0)})_`;
+    const ok = await appendEntry("Links/reading-list.md", "# Reading List\n\n", line);
+    res.json({ ok, title });
+  } catch (e: any) { res.json({ message: e.message }); }
+});
+
+// ── Weekly Review ─────────────────────────────────────────────────
+webApp.post("/api/review", requireAuth, async (_req, res) => {
+  try {
+    const { text } = await buildWeeklyReview();
+    res.json({ ok: true, text });
+  } catch (e: any) { res.json({ error: e.message }); }
+});
+
+// ── Search ────────────────────────────────────────────────────────
+webApp.get("/api/search", requireAuth, async (req, res) => {
+  try {
+    const q = qp(req.query.q).trim();
+    if (!q) { res.json({ result: "" }); return; }
+    const result = await findInVault(q);
+    res.json({ result });
+  } catch (e: any) { res.json({ result: "", error: e.message }); }
+});
+
+// ── Health ────────────────────────────────────────────────────────
+webApp.get("/health", (_req, res) => res.send("Mastiska is running"));
 
 // ── Boot ──────────────────────────────────────────────────────────
+const PORT = Number(process.env.PORT) || 8000;
+webApp.listen(PORT, () => console.log(`🌐 Dashboard → http://localhost:${PORT}`));
+
 (async () => {
   await app.start();
 
@@ -1276,9 +1605,10 @@ createServer((_req, res) => { res.writeHead(200); res.end("Mastiska is running")
   console.log(`
 ╔══════════════════════════════════════════╗
 ║   Mastiska — AI Second Brain             ║
-║   Slack + Groq + Obsidian Vault          ║
+║   Slack + Web Dashboard + Groq           ║
 ╠══════════════════════════════════════════╣
 ║   Socket Mode: ✅ Connected              ║
+║   Dashboard:   ✅ http://localhost:${PORT} ║
 ║   Vault:       GitHub → Obsidian         ║
 ╚══════════════════════════════════════════╝
 `);
