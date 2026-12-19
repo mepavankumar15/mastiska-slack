@@ -118,7 +118,7 @@ nav.bot{display:flex;gap:2px;flex-shrink:0;margin:0 16px calc(8px + env(safe-are
 .ti:last-child{border-bottom:none}
 .ti label{flex:1;font-size:14px;cursor:pointer;line-height:1.4}
 .ti.done label{text-decoration:line-through;color:var(--muted-dim)}
-input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-width:22px;border-radius:50%;border:1.6px solid var(--border-strong);background:var(--surface2);position:relative;cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s,transform .15s}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-width:22px;min-height:22px;max-width:22px;max-height:22px;padding:0;margin:0;border-radius:50%;border:1.6px solid var(--border-strong);background:var(--surface2);position:relative;cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s,transform .15s}
 input[type=checkbox]:active{transform:scale(.88)}
 input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
 input[type=checkbox]:checked::after{content:'';position:absolute;left:7.5px;top:4px;width:5px;height:9px;border:solid #1a0f06;border-width:0 2px 2px 0;transform:rotate(40deg)}
@@ -255,6 +255,8 @@ select option{background:var(--surface2);color:var(--text)}
 .hero .n{font-family:'Inter',sans-serif;font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .hero .l{color:var(--muted);font-size:14px;margin-top:9px;font-family:var(--serif);font-style:italic}
 .hero .chip{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:7px 14px}
+.chip{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip:active{transform:scale(.95)}
 .hero .chip b{color:var(--accent-2);font-weight:700}
 .sect{margin-bottom:26px}
 .sect-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
@@ -364,7 +366,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -735,8 +737,18 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="sec" id="s-search">
       <div class="sh"><button class="bk" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Home</button><h2>Search</h2></div>
       <div class="rr">
-        <input type="search" id="sq" placeholder="Search your vault..." onkeydown="if(event.key==='Enter')doSearch()" style="margin:0">
+        <input type="search" id="sq" placeholder="Search your vault..." onkeydown="if(event.key==='Enter')doSearch()" oninput="if(!this.value.trim()){document.getElementById('sr').innerHTML='';document.getElementById('sq-hint').style.display=''}" style="margin:0">
         <button class="btn p sm" onclick="doSearch()" style="margin:0">Go</button>
+      </div>
+      <div id="sq-hint" style="margin-top:18px">
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55">This looks for the exact words you type, across every task, note, gym log and expense in your vault — not a question-answering AI. One or two words works best.</p>
+        <div class="land-list-label" style="margin:18px 0 8px">Try one of these</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="chip" onclick="runExampleSearch('gym')">gym</button>
+          <button type="button" class="chip" onclick="runExampleSearch('bill')">bill</button>
+          <button type="button" class="chip" onclick="runExampleSearch('run')">run</button>
+          <button type="button" class="chip" onclick="runExampleSearch('report')">report</button>
+        </div>
       </div>
       <div id="sr" style="margin-top:18px"></div>
     </div>
@@ -762,6 +774,11 @@ select option{background:var(--surface2);color:var(--text)}
         <div class="setrow"><span class="lab">GitHub connected</span><span class="val" id="set-gh-since">—</span></div>
         <div class="setrow"><span class="lab">AI key</span><span class="val" id="set-ai">—</span></div>
       </div>
+      <div class="sect">
+        <div class="sect-h"><span class="t">Notifications</span></div>
+        <div class="setrow"><span class="lab">Reminders on this device</span><span class="val" id="push-status">—</span></div>
+      </div>
+      <button class="btn p" id="push-btn" onclick="togglePush()" style="margin-bottom:16px">Enable reminder notifications</button>
       <div class="surface">
         <span class="flabel">Your name</span>
         <input type="text" id="set-name-input" placeholder="What should we call you?">
@@ -1209,9 +1226,14 @@ async function genReview(){
 // ── Search ────────────────────────────────────────────────────────
 async function doSearch(){
   var q=document.getElementById('sq').value.trim();if(!q)return;
+  document.getElementById('sq-hint').style.display='none';
   document.getElementById('sr').innerHTML='<div class="sp">Searching…</div>';
   var r=await api('GET','/search?q='+encodeURIComponent(q));
   document.getElementById('sr').innerHTML=r?.result?`<pre class="mono" style="font-size:12px;white-space:pre-wrap;line-height:1.7;color:var(--muted)">${esc(r.result)}</pre>`:'<div class="ledger-empty">No results</div>';
+}
+function runExampleSearch(term){
+  document.getElementById('sq').value=term;
+  doSearch();
 }
 
 // ── Settings ──────────────────────────────────────────────────────
@@ -1227,6 +1249,48 @@ async function loadSettings(){
   document.getElementById('set-repo').textContent=me.githubRepo||'Not connected';
   document.getElementById('set-gh-since').textContent=me.githubConnectedAt?fmtDateLong(me.githubConnectedAt):'—';
   document.getElementById('set-ai').textContent=me.aiKeySet?'A key is saved':'No key saved yet';
+  refreshPushStatus();
+}
+function urlBase64ToUint8Array(base64String){
+  var padding='='.repeat((4-base64String.length%4)%4);
+  var base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  var raw=atob(base64);
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function refreshPushStatus(){
+  var btn=document.getElementById('push-btn'),status=document.getElementById('push-status');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+    status.textContent='Not supported on this browser';btn.style.display='none';return;
+  }
+  if(Notification.permission==='denied'){
+    status.textContent='Blocked — allow notifications in your browser\'s site settings';btn.style.display='none';return;
+  }
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  btn.style.display='';
+  if(sub){status.textContent='On, for this device';btn.textContent='Turn off';btn.className='btn g';}
+  else{status.textContent='Off';btn.textContent='Enable reminder notifications';btn.className='btn p';}
+}
+async function togglePush(){
+  var reg=await navigator.serviceWorker.ready;
+  var existing=await reg.pushManager.getSubscription();
+  if(existing){
+    await api('POST','/push/unsubscribe',{endpoint:existing.endpoint});
+    await existing.unsubscribe();
+    toast('Notifications turned off');
+    refreshPushStatus();
+    return;
+  }
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Notifications permission was not granted');refreshPushStatus();return;}
+  var keyRes=await api('GET','/push/vapid-public-key');
+  if(!keyRes?.enabled||!keyRes?.key){toast('Push isn\'t set up on the server yet');return;}
+  var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyRes.key)});
+  await api('POST','/push/subscribe',{subscription:sub});
+  toast('Notifications enabled');
+  refreshPushStatus();
 }
 async function updateName(){
   var name=document.getElementById('set-name-input').value.trim();

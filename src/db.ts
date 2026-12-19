@@ -35,13 +35,34 @@ CREATE TABLE IF NOT EXISTS users (
   groq_api_key    TEXT,            -- encrypted
   groq_model      TEXT DEFAULT 'openai/gpt-oss-120b',
 
-  vault_ready     BOOLEAN NOT NULL DEFAULT false  -- true once first-run bootstrap has created the folder structure
+  vault_ready     BOOLEAN NOT NULL DEFAULT false, -- true once first-run bootstrap has created the folder structure
+  onboarded       BOOLEAN NOT NULL DEFAULT false   -- true once the new-user welcome dashboard has been dismissed
 );
 
 CREATE TABLE IF NOT EXISTS oauth_state (
   state       TEXT PRIMARY KEY,
   user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One row per browser/device that has granted notification permission.
+-- A user can have several (phone + laptop) — we push to all of them.
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id          SERIAL PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint    TEXT UNIQUE NOT NULL,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Dedupe table: a reminder's raw markdown line, hashed, so the
+-- once-a-minute scheduler never pushes the same reminder twice.
+CREATE TABLE IF NOT EXISTS notified_reminders (
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reminder_key TEXT NOT NULL,
+  notified_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, reminder_key)
 );
 `;
 
@@ -51,6 +72,7 @@ const MIGRATIONS = `
 ALTER TABLE users ADD COLUMN IF NOT EXISTS github_refresh_token TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS github_token_expires_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarded BOOLEAN NOT NULL DEFAULT false;
 `;
 
 export async function migrate(): Promise<void> {
@@ -74,6 +96,7 @@ export type UserRow = {
   groq_api_key: string | null;
   groq_model: string;
   vault_ready: boolean;
+  onboarded: boolean;
 };
 
 // Allows `npm run migrate` to be run standalone: tsx src/db.ts

@@ -9,7 +9,7 @@ import cookieParser from "cookie-parser";
 import path from "path";
 import "dotenv/config";
 
-import { migrate } from "./db";
+import { migrate, pool } from "./db";
 import { authRouter, requireAuth, requireVault } from "./auth";
 import { githubOAuthRouter } from "./github-oauth";
 import { istDate, istTime } from "./lib/dates";
@@ -22,6 +22,10 @@ import { loadReminders, markReminder, parseWhen, fmtIST, REMINDER_FILE } from ".
 import { fetchPage } from "./lib/links";
 import { buildWeeklyReview } from "./lib/review";
 import { findInVault } from "./lib/search";
+import { pushEnabled, vapidPublicKey, sendPushToUser } from "./lib/push";
+import { decrypt, decryptOrNull } from "./lib/crypto";
+import { GithubVaultAdapter } from "./vault/github";
+import crypto from "crypto";
 
 const qp = (v: any, d = ""): string => (typeof v === "string" ? v : d);
 
@@ -417,9 +421,93 @@ app.get("/api/search", requireAuth, requireVault, async (req, res) => {
   }
 });
 
+// ── Push notifications ───────────────────────────────────────────
+app.get("/api/push/vapid-public-key", requireAuth, (_req, res) => {
+  res.json({ key: vapidPublicKey, enabled: pushEnabled });
+});
+
+app.post("/api/push/subscribe", requireAuth, async (req, res) => {
+  try {
+    const sub = req.body?.subscription;
+    if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) {
+      res.status(400).json({ error: "Invalid subscription" });
+      return;
+    }
+    await pool.query(
+      `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
+       VALUES ($1,$2,$3,$4)
+       ON CONFLICT (endpoint) DO UPDATE SET user_id = $1, p256dh = $3, auth = $4`,
+      [req.user!.id, sub.endpoint, sub.keys.p256dh, sub.keys.auth]
+    );
+    res.json({ ok: true });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/push/unsubscribe", requireAuth, async (req, res) => {
+  try {
+    const endpoint = req.body?.endpoint;
+    if (endpoint) await pool.query("DELETE FROM push_subscriptions WHERE user_id = $1 AND endpoint = $2", [req.user!.id, endpoint]);
+    res.json({ ok: true });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 app.get("/health", (_req, res) => res.send("Mastiska is running"));
 
 const PORT = Number(process.env.PORT) || 8000;
+
+// ── Reminder → push scheduler ────────────────────────────────────
+// Runs every minute. Only looks at users who both (a) have a connected
+// vault and (b) have granted notification permission on at least one
+// device — everyone else costs nothing here. A reminder is pushed once
+// (tracked in notified_reminders) and only if it's due within the last
+// 24h, so re-enabling push after days away doesn't dump a backlog of
+// stale pushes on someone.
+async function checkDueReminders(): Promise<void> {
+  if (!pushEnabled) return;
+  const now = Date.now();
+  try {
+    const { rows: users } = await pool.query(`
+      SELECT u.* FROM users u
+      WHERE u.vault_ready = true
+        AND u.github_token IS NOT NULL AND u.github_owner IS NOT NULL AND u.github_repo IS NOT NULL
+        AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id)
+    `);
+    for (const u of users) {
+      try {
+        const vault = new GithubVaultAdapter(
+          decrypt(u.github_token),
+          u.github_owner,
+          u.github_repo,
+          decryptOrNull(u.github_refresh_token),
+          u.id
+        );
+        const reminders = await loadReminders(vault);
+        const due = reminders.filter(r => r.whenMs <= now && now - r.whenMs < 24 * 3600000);
+        for (const r of due) {
+          const key = crypto.createHash("sha256").update(r.line).digest("hex");
+          const already = await pool.query(
+            "SELECT 1 FROM notified_reminders WHERE user_id = $1 AND reminder_key = $2",
+            [u.id, key]
+          );
+          if (already.rowCount) continue;
+          await sendPushToUser(u.id, { title: "Reminder", body: r.text, tag: key, url: "/" });
+          await pool.query(
+            "INSERT INTO notified_reminders (user_id, reminder_key) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+            [u.id, key]
+          );
+        }
+      } catch (e: any) {
+        console.error(`[push-scheduler] user ${u.id} failed:`, e?.message || e);
+      }
+    }
+  } catch (e: any) {
+    console.error("[push-scheduler] query failed:", e?.message || e);
+  }
+}
 
 (async () => {
   try {
@@ -435,7 +523,9 @@ const PORT = Number(process.env.PORT) || 8000;
 ╠══════════════════════════════════════════╣
 ║   Dashboard: http://localhost:${PORT}        ║
 ║   Each user brings their own vault + key ║
+║   Push notifications: ${pushEnabled ? "enabled " : "disabled"}            ║
 ╚══════════════════════════════════════════╝
 `);
+    if (pushEnabled) setInterval(checkDueReminders, 60_000);
   });
 })();
