@@ -146,11 +146,24 @@ githubOAuthRouter.post("/select-repo", requireAuth, async (req, res) => {
   res.json({ ok: true, bootstrapped: true });
 });
 
-// Disconnect — keeps the account, drops the vault link.
+// Disconnect — keeps the account, drops the vault link. Falls back to
+// Google Drive as the active provider if that's still connected.
 githubOAuthRouter.post("/disconnect", requireAuth, async (req, res) => {
+  const user = req.user!;
+  const fallback = user.google_token && user.google_folder_id ? "google" : "github";
   await pool.query(
-    "UPDATE users SET github_token = NULL, github_refresh_token = NULL, github_token_expires_at = NULL, github_owner = NULL, github_repo = NULL, github_connected_at = NULL, vault_ready = false WHERE id = $1",
-    [req.user!.id]
+    `UPDATE users SET github_token = NULL, github_refresh_token = NULL, github_token_expires_at = NULL,
+     github_owner = NULL, github_repo = NULL, github_connected_at = NULL, vault_provider = $1,
+     vault_ready = CASE WHEN $1 = 'google' THEN vault_ready ELSE false END WHERE id = $2`,
+    [fallback, user.id]
   );
+  res.json({ ok: true });
+});
+
+// Switch which connected vault is active, when a user has both.
+githubOAuthRouter.post("/use", requireAuth, async (req, res) => {
+  const user = req.user!;
+  if (!user.github_token || !user.github_owner || !user.github_repo) { res.status(409).json({ error: "Connect GitHub first" }); return; }
+  await pool.query("UPDATE users SET vault_provider = 'github' WHERE id = $1", [user.id]);
   res.json({ ok: true });
 });

@@ -258,6 +258,13 @@ select option{background:var(--surface2);color:var(--text)}
 .chip{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
 .chip:active{transform:scale(.95)}
 .hero .chip b{color:var(--accent-2);font-weight:700}
+.guide-item{border-bottom:1px solid var(--border);padding:14px 2px}
+.guide-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;font-weight:600;color:var(--text)}
+.guide-item summary::-webkit-details-marker{display:none}
+.guide-item summary::after{content:'+';font-size:19px;font-weight:400;color:var(--muted);flex-shrink:0;width:20px;text-align:center}
+.guide-item[open] summary::after{content:'–'}
+.guide-item .guide-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
+.guide-item .guide-body b{color:var(--text)}
 .sect{margin-bottom:26px}
 .sect-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .sect-h .t{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
@@ -452,6 +459,11 @@ select option{background:var(--surface2);color:var(--text)}
       <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 .5C5.73.5.98 5.24.98 11.52c0 5.02 3.26 9.28 7.77 10.79.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.16.69-3.83-1.34-3.83-1.34-.52-1.3-1.26-1.65-1.26-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.52-2.52-.29-5.17-1.26-5.17-5.6 0-1.24.44-2.25 1.17-3.04-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.13 1.16a10.9 10.9 0 0 1 5.7 0c2.17-1.47 3.12-1.16 3.12-1.16.63 1.57.23 2.73.12 3.02.73.79 1.17 1.8 1.17 3.04 0 4.35-2.65 5.3-5.18 5.59.41.35.77 1.04.77 2.11 0 1.52-.01 2.75-.01 3.12 0 .3.2.66.79.55a10.53 10.53 0 0 0 7.76-10.79C23.02 5.24 18.27.5 12 .5z"/></svg>
       Connect GitHub
     </button>
+    <button class="btn g" onclick="connectGoogle()" style="margin-top:10px">
+      <svg viewBox="0 0 24 24" width="17" height="17"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.46 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z"/><path fill="#EA4335" d="M12 4.77c1.77 0 3.35.6 4.6 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.27 6.62l4 3.1C6.22 6.88 8.87 4.77 12 4.77z"/></svg>
+      Connect Google Drive
+    </button>
+    <div class="tag" style="margin-top:14px;font-size:12px">Not sure which? GitHub is better if you already use Obsidian or want to see the raw files. Google Drive is the simpler pick if you just want it to work.</div>
     <div class="em" id="connect-err"></div>
   </div>
 </div>
@@ -532,6 +544,17 @@ select option{background:var(--surface2);color:var(--text)}
       <div class="sh">
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 12.3l2.3 2.3 4.7-5"/></svg>Tasks</h2>
         <div class="seg"><button class="on" id="td-today" onclick="setDay(false)">Today</button><button id="td-tmrw" onclick="setDay(true)">Tomorrow</button></div>
+      </div>
+      <div class="surface" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" id="pomo-mode">Focus</span>
+          <span class="mono" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
+        </div>
+        <div class="mono" id="pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
+        <div class="r2">
+          <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
+          <button class="btn p" id="pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
+        </div>
       </div>
       <div class="sect">
         <div class="sect-h"><span class="t mono" id="td-lbl">Today</span></div>
@@ -631,6 +654,7 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="sec" id="s-more">
       <div class="sh"><h2><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>More</h2></div>
       <div class="mg2">
+        <div class="mc" onclick="go('guide')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="M12 16.2v.1"/><path d="M9.6 9.3a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1 .9-1 1.7"/></svg><div class="l">Guide</div></div>
         <div class="mc" onclick="go('notes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l.8-3.4L16 5.4a1.4 1.4 0 0 1 2 2L6.8 18.6 4 20Z"/><path d="M14.3 7.1l2.6 2.6"/></svg><div class="l">Notes</div></div>
         <div class="mc" onclick="go('habits')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><div class="l">Habits</div></div>
         <div class="mc" onclick="go('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10.5a6 6 0 0 1 12 0v4l1.6 2.4H4.4L6 14.5Z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><div class="l">Reminders</div></div>
@@ -639,6 +663,84 @@ select option{background:var(--surface2);color:var(--text)}
         <div class="mc" onclick="go('review')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12.5" width="3.4" height="6.5" rx="1"/><rect x="10.3" y="6.5" width="3.4" height="12.5" rx="1"/><rect x="16.6" y="9.5" width="3.4" height="9.5" rx="1"/></svg><div class="l">Weekly review</div></div>
         <div class="mc" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V19a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.96 17.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 13a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 6.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 2.6a1.7 1.7 0 0 0 1.04-1.56V1a2 2 0 1 1 4 0v.09c0 .68.4 1.29 1.04 1.56.6.25 1.37.12 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.46.5-.6 1.26-.34 1.87.27.63.88 1.04 1.56 1.04H21a2 2 0 1 1 0 4h-.09c-.68 0-1.29.4-1.56 1.04Z"/></svg><div class="l">Settings</div></div>
         <div class="mc" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.3" y1="15.3" x2="20.5" y2="20.5"/></svg><div class="l">Search</div></div>
+      </div>
+    </div>
+
+    <!-- Guide -->
+    <div class="sec" id="s-guide">
+      <div class="sh"><button class="bk" onclick="go('more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>More</button><h2>Guide</h2></div>
+      <div style="padding:20px 4px 8px">
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:20px">New here? This covers what every screen does and how to use it, in plain terms. Tap a section to open it.</p>
+
+        <details class="guide-item" open>
+          <summary>What is Mastiska?</summary>
+          <div class="guide-body">It's a place to keep your tasks, money, workouts, notes, habits and reminders — all in one app. Everything you write is saved as plain text files in a GitHub repo that belongs to <b>you</b>, not a database we control. That means you can always see or move your own data.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Home</summary>
+          <div class="guide-body">Your day at a glance — how many tasks you've finished, what you've spent today, and what's coming up next. Nothing to set up here; just check in.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Tasks</summary>
+          <div class="guide-body">Your to-do list. Type what you need to do in the box — one task per line, or separate a few with semicolons — then tap <b>Add to today</b> (or <b>Add to tomorrow</b> if you're planning ahead). Tap the circle next to a task to check it off. <b>Carry over unfinished</b> moves anything you didn't finish yesterday into today, so nothing quietly disappears.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Focus timer (Pomodoro)</summary>
+          <div class="guide-body">At the top of Tasks there's a focus timer. Tap <b>Start</b> to begin a 25-minute focus block; when it ends you'll get a short break, then it switches back automatically. Tap <b>Pause</b> to stop it and <b>Reset</b> to start over. It's just for this session — it doesn't save anything.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Gym</summary>
+          <div class="guide-body">Log a workout as you go. Pick a muscle group, type the exercise name, then the weight and sets/reps, and tap <b>+ Add exercise</b>. Keep adding exercises for everything you did that session, then tap <b>Save workout</b> once at the end.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Money</summary>
+          <div class="guide-body">Log what you spend as it happens. Enter the amount, pick a category, add a note if you want one, and tap <b>Add</b>. Your monthly total and the breakdown by category update by themselves — there's nothing else to do.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Notes</summary>
+          <div class="guide-body">A place to write freely — journal entries, meeting notes, anything. Tap <b>Save</b> when you're done. If you've added an AI key in Settings, <b>Summarize this week</b> gives you a quick recap pulled from everything you wrote.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Habits</summary>
+          <div class="guide-body">Track something you do daily — water, reading, meditation, whatever you want to build a streak on. Type the habit and, if it has one, a value (like "8 glasses"), then tap <b>Log</b>. Leave the value blank for a simple done/not-done habit.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Reminders</summary>
+          <div class="guide-body">Set something to be reminded about on a specific day and time. If you've turned on notifications in Settings, you'll get a real alert on your phone or laptop at that time — even if the app is closed.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Ideas</summary>
+          <div class="guide-body">A dumping ground for anything on your mind before it's lost — a content idea or a project idea. Just write, pick which kind it is, and save. You don't need to tidy it up first; that's what this screen is for.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Reading list (Links)</summary>
+          <div class="guide-body">Paste a link to save it for later. We'll fetch the title and a short summary automatically, so you don't have to remember why you saved it.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Weekly review</summary>
+          <div class="guide-body">Tap <b>Generate review</b> to get a short written summary of your week — tasks finished, money spent, workouts logged — pulled together automatically. This needs an AI key added in Settings first.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Search</summary>
+          <div class="guide-body">Search looks for the exact word or words you type, across everything you've saved — tasks, notes, workouts, expenses. It's not a chatbot, so a short specific word (like "gym" or a person's name) works much better than a full question.</div>
+        </details>
+
+        <details class="guide-item">
+          <summary>Settings</summary>
+          <div class="guide-body">Your account details, your connected GitHub vault, your AI key (used for summaries and weekly review), and notification settings all live here.</div>
+        </details>
       </div>
     </div>
 
@@ -749,6 +851,7 @@ select option{background:var(--surface2);color:var(--text)}
           <button type="button" class="chip" onclick="runExampleSearch('run')">run</button>
           <button type="button" class="chip" onclick="runExampleSearch('report')">report</button>
         </div>
+        <div style="margin-top:18px"><a href="javascript:void(0)" onclick="go('guide')" style="font-size:12.5px;color:var(--accent-2);font-weight:600">New to Mastiska? Open the full guide →</a></div>
       </div>
       <div id="sr" style="margin-top:18px"></div>
     </div>
@@ -770,10 +873,11 @@ select option{background:var(--surface2);color:var(--text)}
       </div>
       <div class="sect">
         <div class="sect-h"><span class="t">Vault</span></div>
-        <div class="setrow"><span class="lab">Repo</span><span class="val mono" id="set-repo" style="font-size:12.5px">—</span></div>
-        <div class="setrow"><span class="lab">GitHub connected</span><span class="val" id="set-gh-since">—</span></div>
-        <div class="setrow"><span class="lab">AI key</span><span class="val" id="set-ai">—</span></div>
+        <div class="setrow"><span class="lab">Active vault</span><span class="val" id="set-vault-active">—</span></div>
+        <div class="setrow"><span class="lab">GitHub</span><span class="val mono" id="set-repo" style="font-size:12.5px">—</span></div>
+        <div class="setrow"><span class="lab">Google Drive</span><span class="val" id="set-gdrive">—</span></div>
       </div>
+      <div class="surface" id="vault-actions" style="margin-bottom:16px"></div>
       <div class="sect">
         <div class="sect-h"><span class="t">Notifications</span></div>
         <div class="setrow"><span class="lab">Reminders on this device</span><span class="val" id="push-status">—</span></div>
@@ -785,12 +889,27 @@ select option{background:var(--surface2);color:var(--text)}
         <button class="btn g" onclick="updateName()">Save name</button>
       </div>
       <div class="surface">
-        <span class="flabel">Update AI key</span>
-        <input type="password" id="set-groq-key" placeholder="gsk_...">
-        <button class="btn p" onclick="updateAiKey()">Save key</button>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="flabel" style="margin:0">AI (for summaries &amp; weekly review)</span>
+          <span class="val" id="set-ai" style="font-size:11.5px">—</span>
+        </div>
+        <span class="flabel" style="margin-top:14px">Provider</span>
+        <select id="ai-provider" onchange="onAiProviderChange()">
+          <option value="groq">Groq — recommended, fast and has a free tier</option>
+          <option value="openai">OpenAI</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Custom (any OpenAI-compatible endpoint)</option>
+        </select>
+        <span class="flabel" style="margin-top:12px">Base URL</span>
+        <input type="text" id="ai-base-url" placeholder="https://api.groq.com/openai/v1">
+        <span class="flabel" style="margin-top:12px">Model</span>
+        <input type="text" id="ai-model" placeholder="openai/gpt-oss-120b">
+        <span class="flabel" style="margin-top:12px">API key</span>
+        <input type="password" id="set-groq-key" placeholder="Paste your key">
+        <button class="btn p" onclick="updateAiKey()">Save AI settings</button>
       </div>
       <div class="r2" style="margin-top:16px;grid-template-columns:1fr 1fr">
-        <button class="btn g" onclick="disconnectGithub()" style="margin:0">Disconnect GitHub</button>
+        <button class="btn g" onclick="go('guide')" style="margin:0">Open guide</button>
         <button class="btn d" onclick="logout()" style="margin:0">Sign out</button>
       </div>
     </div>
@@ -906,6 +1025,17 @@ function updateAvatars(me){
 // Silent session check for first paint: a signed-out visitor should land
 // on the marketing/landing screen, not get yanked straight to a bare
 // login form the instant the 401 comes back.
+function routeAfterAuth(me){
+  if(!me.githubConnected && !me.googleConnected){showScreen('connect');return;}
+  if(!me.vaultReady){
+    if(me.githubConnected && !me.repoSelected){document.getElementById('repo-err').textContent='';loadRepos();showScreen('repo');return;}
+    // Connected but not ready for some other reason (e.g. the one-time
+    // folder/repo bootstrap failed) — let them in and flag it in Settings
+    // rather than stranding them on a half-finished onboarding screen.
+    showApp();boot();return;
+  }
+  showApp();boot();
+}
 async function initBoot(){
   try{
     var r=await fetch('/api/auth/me',{credentials:'same-origin'});
@@ -913,22 +1043,21 @@ async function initBoot(){
     var me=await r.json();
     if(!me){showScreen('landing');return;}
     CURRENT_USER=me;updateAvatars(me);
-    if(!me.githubConnected){showScreen('connect');return;}
-    if(!me.repoSelected||!me.vaultReady){document.getElementById('repo-err').textContent='';loadRepos();showScreen('repo');return;}
-    showApp();boot();
+    var params=new URLSearchParams(window.location.search);
+    if(params.get('onboarding')==='ai-key' && me.vaultReady && !me.aiKeySet){showScreen('aikey');return;}
+    routeAfterAuth(me);
   }catch(e){showScreen('landing');}
 }
 async function afterAuth(){
   var me=await api('GET','/auth/me');
   if(!me)return;
   CURRENT_USER=me;updateAvatars(me);
-  if(!me.githubConnected){showScreen('connect');return;}
-  if(!me.repoSelected||!me.vaultReady){document.getElementById('repo-err').textContent='';loadRepos();showScreen('repo');return;}
-  showApp();boot();
+  routeAfterAuth(me);
 }
 
 // ── GitHub connect ────────────────────────────────────────────────
 function connectGithub(){window.location.href='/api/github/connect';}
+function connectGoogle(){window.location.href='/api/google/connect';}
 async function loadRepos(){
   var d=await api('GET','/github/repos');
   var el=document.getElementById('repo-list');
@@ -960,7 +1089,7 @@ function go(id){
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
   var el=document.getElementById('s-'+id);
   if(el){el.classList.add('on');el.scrollTop=0;}
-  var navMap={home:'home',tasks:'tasks',gym:'gym',money:'money',more:'more',notes:'more',habits:'more',reminders:'more',ideas:'more',links:'more',review:'more',search:'more',settings:'more'};
+  var navMap={home:'home',tasks:'tasks',gym:'gym',money:'money',more:'more',notes:'more',habits:'more',reminders:'more',ideas:'more',links:'more',review:'more',search:'more',settings:'more',guide:'more'};
   document.querySelectorAll('.nb').forEach(b=>{
     var isExt=b.classList.contains('nb-ext');
     b.classList.toggle('on',isExt?b.dataset.s===id:b.dataset.s===(navMap[id]||id));
@@ -1003,7 +1132,48 @@ async function qNote(){
 }
 
 // ── Tasks ─────────────────────────────────────────────────────────
+// ── Pomodoro timer (Tasks tab) ──────────────────────────────────────
+// Pure client-side — no server round trip, keeps ticking as long as the
+// tab is open. Not persisted across reloads by design (it's a short
+// focus session, not data worth saving).
+var pomo={mode:'work',secs:25*60,running:false,timer:null,rendered:false};
+function pomoFmt(n){var m=Math.floor(n/60),s=n%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function pomoRender(){
+  var elT=document.getElementById('pomo-time'),elM=document.getElementById('pomo-mode'),elB=document.getElementById('pomo-btn');
+  if(!elT)return;
+  elT.textContent=pomoFmt(pomo.secs);
+  elM.textContent=pomo.mode==='work'?'Focus':'Break';
+  elB.textContent=pomo.running?'Pause':'Start';
+}
+function pomoTick(){
+  if(pomo.secs<=0){pomoSwitch();return;}
+  pomo.secs--;
+  pomoRender();
+}
+function pomoSwitch(){
+  pomo.mode=pomo.mode==='work'?'break':'work';
+  pomo.secs=pomo.mode==='work'?25*60:5*60;
+  pomoRender();
+  var msg=pomo.mode==='work'?"Break's over — back to it":'Nice work — take a 5 minute break';
+  toast(msg);
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{new Notification(pomo.mode==='work'?'Focus time':'Break time',{body:msg});}catch(e){}
+  }
+}
+function pomoToggle(){
+  pomo.running=!pomo.running;
+  if(pomo.running)pomo.timer=setInterval(pomoTick,1000);
+  else clearInterval(pomo.timer);
+  pomoRender();
+}
+function pomoReset(){
+  clearInterval(pomo.timer);
+  pomo.running=false;pomo.mode='work';pomo.secs=25*60;
+  pomoRender();
+}
+
 async function loadTasks(){
+  pomoRender();
   var date=showTomorrow?od(1):od(0);
   document.getElementById('td-lbl').textContent=fmtDate(date);
   var d=await api('GET','/tasks?date='+date);if(!d)return;
@@ -1238,6 +1408,39 @@ function runExampleSearch(term){
 
 // ── Settings ──────────────────────────────────────────────────────
 function fmtDateLong(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+var AI_PRESETS={
+  groq:{url:'https://api.groq.com/openai/v1',model:'openai/gpt-oss-120b',hint:'gsk_...'},
+  openai:{url:'https://api.openai.com/v1',model:'gpt-4o-mini',hint:'sk-...'},
+  openrouter:{url:'https://openrouter.ai/api/v1',model:'openai/gpt-oss-120b',hint:'sk-or-...'},
+  custom:{url:'',model:'',hint:'Your API key'}
+};
+function detectAiProvider(baseUrl){
+  for(var k in AI_PRESETS){if(k!=='custom'&&AI_PRESETS[k].url===baseUrl)return k;}
+  return baseUrl?'custom':'groq';
+}
+function onAiProviderChange(){
+  var p=document.getElementById('ai-provider').value;
+  var preset=AI_PRESETS[p];
+  var urlEl=document.getElementById('ai-base-url'),modelEl=document.getElementById('ai-model'),keyEl=document.getElementById('set-groq-key');
+  if(p!=='custom'){urlEl.value=preset.url;urlEl.disabled=true;}else{urlEl.disabled=false;if(!urlEl.value)urlEl.value='';}
+  modelEl.value=preset.model;
+  keyEl.placeholder=preset.hint;
+}
+function renderVaultActions(me){
+  var el=document.getElementById('vault-actions');
+  var rows=[];
+  if(me.githubConnected){
+    if(me.vaultProvider!=='github')rows.push('<button class="btn g" onclick="useVault(\'github\')" style="margin-bottom:10px">Use GitHub as my vault</button>');
+    rows.push('<button class="btn g" onclick="disconnectGithub()" style="margin-bottom:10px">Disconnect GitHub</button>');
+  }
+  if(me.googleConnected){
+    if(me.vaultProvider!=='google')rows.push('<button class="btn g" onclick="useVault(\'google\')" style="margin-bottom:10px">Use Google Drive as my vault</button>');
+    rows.push('<button class="btn g" onclick="disconnectGoogle()" style="margin-bottom:10px">Disconnect Google Drive</button>');
+  }
+  if(!me.githubConnected)rows.push('<button class="btn p" onclick="connectGithub()" style="margin-bottom:10px">Connect GitHub</button>');
+  if(!me.googleConnected)rows.push('<button class="btn p" onclick="connectGoogle()" style="margin-bottom:0">Connect Google Drive</button>');
+  el.innerHTML=rows.join('');
+}
 async function loadSettings(){
   var me=await api('GET','/auth/me');if(!me)return;
   CURRENT_USER=me;updateAvatars(me);
@@ -1246,9 +1449,17 @@ async function loadSettings(){
   document.getElementById('set-name-input').value=me.name||'';
   document.getElementById('set-email').textContent=me.email||'—';
   document.getElementById('set-since').textContent=fmtDateLong(me.memberSince);
-  document.getElementById('set-repo').textContent=me.githubRepo||'Not connected';
-  document.getElementById('set-gh-since').textContent=me.githubConnectedAt?fmtDateLong(me.githubConnectedAt):'—';
+  document.getElementById('set-vault-active').textContent=me.vaultProvider==='google'?'Google Drive':(me.vaultProvider==='github'?'GitHub':'None connected');
+  document.getElementById('set-repo').textContent=me.githubRepo?(me.githubRepo+(me.vaultProvider==='github'?' · active':'')):'Not connected';
+  document.getElementById('set-gdrive').textContent=me.googleConnected?('Mastiska Vault folder'+(me.vaultProvider==='google'?' · active':'')):'Not connected';
   document.getElementById('set-ai').textContent=me.aiKeySet?'A key is saved':'No key saved yet';
+  var provider=detectAiProvider(me.aiBaseUrl&&me.aiBaseUrl!==AI_PRESETS.groq.url?me.aiBaseUrl:'');
+  document.getElementById('ai-provider').value=provider;
+  document.getElementById('ai-base-url').value=provider==='custom'?(me.aiBaseUrl||''):AI_PRESETS[provider].url;
+  document.getElementById('ai-base-url').disabled=provider!=='custom';
+  document.getElementById('ai-model').value=me.aiModel||AI_PRESETS[provider].model;
+  document.getElementById('set-groq-key').placeholder=AI_PRESETS[provider].hint;
+  renderVaultActions(me);
   refreshPushStatus();
 }
 function urlBase64ToUint8Array(base64String){
@@ -1299,14 +1510,26 @@ async function updateName(){
   if(r?.ok){toast('Name saved');loadSettings();}else toast(r?.error||'Failed');
 }
 async function updateAiKey(){
-  var key=document.getElementById('set-groq-key').value.trim();if(!key)return;
-  var r=await api('POST','/auth/settings/ai-key',{apiKey:key});
-  if(r?.ok){toast('AI key saved');document.getElementById('set-groq-key').value='';loadSettings();}else toast(r?.error||'Failed');
+  var key=document.getElementById('set-groq-key').value.trim();if(!key){toast('Enter an API key first');return;}
+  var provider=document.getElementById('ai-provider').value;
+  var baseUrl=provider==='groq'?'':document.getElementById('ai-base-url').value.trim();
+  var model=document.getElementById('ai-model').value.trim();
+  var r=await api('POST','/auth/settings/ai-key',{apiKey:key,baseUrl:baseUrl,model:model});
+  if(r?.ok){toast('AI settings saved');document.getElementById('set-groq-key').value='';loadSettings();}else toast(r?.error||'Failed');
 }
 async function disconnectGithub(){
   if(!confirm('Disconnect GitHub? You can reconnect any time — nothing in your vault is deleted.'))return;
   var r=await api('POST','/github/disconnect');
-  if(r?.ok){toast('Disconnected');showScreen('connect');}else toast('Failed');
+  if(r?.ok){toast('Disconnected');var me=await api('GET','/auth/me');if(me&&!me.githubConnected&&!me.googleConnected)showScreen('connect');else loadSettings();}else toast('Failed');
+}
+async function disconnectGoogle(){
+  if(!confirm('Disconnect Google Drive? You can reconnect any time — nothing in your vault is deleted.'))return;
+  var r=await api('POST','/google/disconnect');
+  if(r?.ok){toast('Disconnected');var me=await api('GET','/auth/me');if(me&&!me.githubConnected&&!me.googleConnected)showScreen('connect');else loadSettings();}else toast('Failed');
+}
+async function useVault(provider){
+  var r=await api('POST','/'+provider+'/use');
+  if(r?.ok){toast('Switched');loadSettings();}else toast(r?.error||'Failed');
 }
 
 // ── Utils ─────────────────────────────────────────────────────────

@@ -12,9 +12,10 @@ import "dotenv/config";
 import { migrate, pool } from "./db";
 import { authRouter, requireAuth, requireVault } from "./auth";
 import { githubOAuthRouter } from "./github-oauth";
+import { googleOAuthRouter } from "./google-oauth";
 import { istDate, istTime } from "./lib/dates";
 import { loadTasks, markDone } from "./lib/tasks";
-import { askGroq } from "./lib/ai";
+import { askAI, DEFAULT_AI_MODEL } from "./lib/ai";
 import { MUSCLE_GROUPS, formatExercise, parseGymDay } from "./lib/gym";
 import { parseExpenses } from "./lib/expenses";
 import { loadHabits } from "./lib/habits";
@@ -25,6 +26,7 @@ import { findInVault } from "./lib/search";
 import { pushEnabled, vapidPublicKey, sendPushToUser } from "./lib/push";
 import { decrypt, decryptOrNull } from "./lib/crypto";
 import { GithubVaultAdapter } from "./vault/github";
+import { GoogleVaultAdapter } from "./vault/google";
 import crypto from "crypto";
 
 const qp = (v: any, d = ""): string => (typeof v === "string" ? v : d);
@@ -37,6 +39,7 @@ app.use(express.static(path.join(__dirname, "../public")));
 
 app.use("/api/auth", authRouter);
 app.use("/api/github", githubOAuthRouter);
+app.use("/api/google", googleOAuthRouter);
 
 // ── Tasks ─────────────────────────────────────────────────────────
 app.get("/api/tasks", requireAuth, requireVault, async (req, res) => {
@@ -129,11 +132,12 @@ app.post("/api/notes/summarize", requireAuth, requireVault, async (req, res) => 
     const days = [...Array(7)].map((_, i) => istDate(i - 6));
     const text = days.map(d => files.get(`Notes/${d}.md`)).filter(Boolean).join("\n\n");
     if (!text.trim()) { res.json({ summary: "No notes from the last 7 days to summarize." }); return; }
-    const summary = await askGroq(
+    const summary = await askAI(
       req.groqKey,
-      req.groqModel || "openai/gpt-oss-120b",
+      req.groqModel || DEFAULT_AI_MODEL,
       "Summarize this week's notes in 3-5 short bullet points. Plain text, no markdown.",
-      text
+      text,
+      req.aiBaseUrl
     );
     res.json({ summary });
   } catch (e: any) {
@@ -381,11 +385,12 @@ app.post("/api/links", requireAuth, requireVault, async (req, res) => {
     if (page && page.text.length > 200 && req.groqKey) {
       try {
         summary = (
-          await askGroq(
+          await askAI(
             req.groqKey,
-            req.groqModel || "openai/gpt-oss-120b",
+            req.groqModel || DEFAULT_AI_MODEL,
             "Summarize this web page in 2 short sentences. Plain text, no markdown, no preamble.",
-            `Title: ${page.title}\n\n${page.text}`
+            `Title: ${page.title}\n\n${page.text}`,
+            req.aiBaseUrl
           )
         ).replace(/\s+/g, " ").trim();
       } catch {}
@@ -402,7 +407,7 @@ app.post("/api/links", requireAuth, requireVault, async (req, res) => {
 // ── Weekly review ───────────────────────────────────────────────────
 app.post("/api/review", requireAuth, requireVault, async (req, res) => {
   try {
-    const { text } = await buildWeeklyReview(req.vault!, req.groqKey, req.groqModel || "openai/gpt-oss-120b");
+    const { text } = await buildWeeklyReview(req.vault!, req.groqKey, req.groqModel || DEFAULT_AI_MODEL, req.aiBaseUrl);
     res.json({ ok: true, text });
   } catch (e: any) {
     res.json({ error: e.message });
@@ -473,18 +478,17 @@ async function checkDueReminders(): Promise<void> {
     const { rows: users } = await pool.query(`
       SELECT u.* FROM users u
       WHERE u.vault_ready = true
-        AND u.github_token IS NOT NULL AND u.github_owner IS NOT NULL AND u.github_repo IS NOT NULL
+        AND (
+          (u.vault_provider = 'google' AND u.google_token IS NOT NULL AND u.google_folder_id IS NOT NULL)
+          OR (u.vault_provider = 'github' AND u.github_token IS NOT NULL AND u.github_owner IS NOT NULL AND u.github_repo IS NOT NULL)
+        )
         AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id)
     `);
     for (const u of users) {
       try {
-        const vault = new GithubVaultAdapter(
-          decrypt(u.github_token),
-          u.github_owner,
-          u.github_repo,
-          decryptOrNull(u.github_refresh_token),
-          u.id
-        );
+        const vault = u.vault_provider === "google"
+          ? new GoogleVaultAdapter(decrypt(u.google_token), u.google_folder_id, decryptOrNull(u.google_refresh_token), u.id)
+          : new GithubVaultAdapter(decrypt(u.github_token), u.github_owner, u.github_repo, decryptOrNull(u.github_refresh_token), u.id);
         const reminders = await loadReminders(vault);
         const due = reminders.filter(r => r.whenMs <= now && now - r.whenMs < 24 * 3600000);
         for (const r of due) {

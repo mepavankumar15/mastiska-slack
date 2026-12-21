@@ -31,9 +31,23 @@ CREATE TABLE IF NOT EXISTS users (
   github_repo     TEXT,            -- repo name, plain (not secret)
   github_connected_at TIMESTAMPTZ,
 
-  -- Bring-your-own AI key (encrypted at rest)
+  -- Google Drive vault connection — an alternative to GitHub for users
+  -- who'd rather not deal with repos. Everything lives in one private
+  -- app-data folder in their own Drive.
+  google_token    TEXT,            -- encrypted
+  google_refresh_token TEXT,       -- encrypted
+  google_token_expires_at TIMESTAMPTZ,
+  google_folder_id TEXT,           -- the private app folder's Drive file id, plain (not secret)
+  google_connected_at TIMESTAMPTZ,
+
+  vault_provider  TEXT NOT NULL DEFAULT 'github', -- 'github' | 'google' — which vault is active
+
+  -- Bring-your-own AI key (encrypted at rest). Works with any
+  -- OpenAI-compatible endpoint, not just Groq — ai_base_url is NULL
+  -- for the Groq default, or set to another provider's base URL.
   groq_api_key    TEXT,            -- encrypted
   groq_model      TEXT DEFAULT 'openai/gpt-oss-120b',
+  ai_base_url     TEXT,            -- NULL = Groq (default). Plain text, not secret.
 
   vault_ready     BOOLEAN NOT NULL DEFAULT false, -- true once first-run bootstrap has created the folder structure
   onboarded       BOOLEAN NOT NULL DEFAULT false   -- true once the new-user welcome dashboard has been dismissed
@@ -73,6 +87,13 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS github_refresh_token TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS github_token_expires_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarded BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_base_url TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS vault_provider TEXT NOT NULL DEFAULT 'github';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_token TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_refresh_token TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_token_expires_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_folder_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_connected_at TIMESTAMPTZ;
 `;
 
 export async function migrate(): Promise<void> {
@@ -93,8 +114,15 @@ export type UserRow = {
   github_owner: string | null;
   github_repo: string | null;
   github_connected_at: Date | null;
+  google_token: string | null;
+  google_refresh_token: string | null;
+  google_token_expires_at: Date | null;
+  google_folder_id: string | null;
+  google_connected_at: Date | null;
+  vault_provider: "github" | "google";
   groq_api_key: string | null;
   groq_model: string;
+  ai_base_url: string | null;
   vault_ready: boolean;
   onboarded: boolean;
 };

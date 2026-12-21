@@ -4,7 +4,7 @@ import { istDate } from "./dates";
 import { parseTasks } from "./tasks";
 import { parseExpenses, byCategoryText } from "./expenses";
 import { parseHabits } from "./habits";
-import { askGroq } from "./ai";
+import { askAI } from "./ai";
 
 const dayRange = (n: number) => [...Array(n)].map((_, i) => istDate(-(n - 1 - i))); // oldest → today
 const monthsOf = (days: string[]) => [...new Set(days.map(d => d.slice(0, 7)))];
@@ -13,7 +13,8 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "unknown");
 export async function buildWeeklyReview(
   vault: VaultAdapter,
   groqKey: string | undefined,
-  groqModel: string
+  groqModel: string,
+  aiBaseUrl?: string
 ): Promise<{ text: string; saved: boolean }> {
   const files = await vault.loadAll(0);
   const get = (p: string) => files.get(p) ?? "";
@@ -69,11 +70,12 @@ export async function buildWeeklyReview(
     ai = "(Add your AI key in Settings to get an AI-written summary alongside these numbers.)";
   } else {
     try {
-      ai = await askGroq(
+      ai = await askAI(
         groqKey,
         groqModel,
         "You are a thoughtful second-brain coach reviewing the user's week from their own logs. Write: What went well (2-3 bullets), What slipped (1-3 bullets), Themes in my notes and ideas (1-3 bullets), Focus for next week (exactly 3 concrete bullets). Plain text, no markdown headers. Under 220 words. Use ONLY the data given — do not invent events. Address the user as 'you'.",
-        context
+        context,
+        aiBaseUrl
       );
     } catch (e) {
       ai = `(AI summary unavailable: ${errMsg(e)})`;
