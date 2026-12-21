@@ -524,6 +524,27 @@ select option{background:var(--surface2);color:var(--text)}
         <div class="l">Tasks done today</div>
         <div class="chip">₹<b id="st-spend">—</b> spent today</div>
       </div>
+      <div class="surface" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" class="pomo-mode">Focus</span>
+          <span class="mono pomo-caption" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
+        </div>
+        <div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
+        <div class="r2">
+          <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
+          <button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
+        </div>
+        <div class="r2" style="margin-top:8px">
+          <div>
+            <span class="flabel" style="margin-bottom:4px">Focus (min)</span>
+            <input type="number" class="pomo-focus-input mono" min="1" max="180" value="25" onchange="pomoSetDurations()" style="margin:0">
+          </div>
+          <div>
+            <span class="flabel" style="margin-bottom:4px">Break (min)</span>
+            <input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0">
+          </div>
+        </div>
+      </div>
       <div class="sect">
         <div class="sect-h"><span class="t">Today</span></div>
         <div class="ledger" id="hl"></div>
@@ -547,13 +568,23 @@ select option{background:var(--surface2);color:var(--text)}
       </div>
       <div class="surface" style="margin-bottom:16px">
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" id="pomo-mode">Focus</span>
-          <span class="mono" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
+          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" class="pomo-mode">Focus</span>
+          <span class="mono pomo-caption" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
         </div>
-        <div class="mono" id="pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
+        <div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
         <div class="r2">
           <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
-          <button class="btn p" id="pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
+          <button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
+        </div>
+        <div class="r2" style="margin-top:8px">
+          <div>
+            <span class="flabel" style="margin-bottom:4px">Focus (min)</span>
+            <input type="number" class="pomo-focus-input mono" min="1" max="180" value="25" onchange="pomoSetDurations()" style="margin:0">
+          </div>
+          <div>
+            <span class="flabel" style="margin-bottom:4px">Break (min)</span>
+            <input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0">
+          </div>
         </div>
       </div>
       <div class="sect">
@@ -734,7 +765,16 @@ select option{background:var(--surface2);color:var(--text)}
 
         <details class="guide-item">
           <summary>Search</summary>
-          <div class="guide-body">Search looks for the exact word or words you type, across everything you've saved — tasks, notes, workouts, expenses. It's not a chatbot, so a short specific word (like "gym" or a person's name) works much better than a full question.</div>
+          <div class="guide-body">
+            Search looks for the exact word or words you type, across everything you've saved — tasks, notes, workouts, expenses. It's not a chatbot, so a short specific word (like "gym" or a person's name) works much better than a full question.
+            <div style="margin-top:12px;font-weight:600;color:var(--text)">Try typing one of these:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('gym')},50)">gym</button>
+              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('bill')},50)">bill</button>
+              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('run')},50)">run</button>
+              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('report')},50)">report</button>
+            </div>
+          </div>
         </details>
 
         <details class="guide-item">
@@ -839,7 +879,7 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="sec" id="s-search">
       <div class="sh"><button class="bk" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Home</button><h2>Search</h2></div>
       <div class="rr">
-        <input type="search" id="sq" placeholder="Search your vault..." onkeydown="if(event.key==='Enter')doSearch()" oninput="if(!this.value.trim()){document.getElementById('sr').innerHTML='';document.getElementById('sq-hint').style.display=''}" style="margin:0">
+        <input type="search" id="sq" placeholder="Try: gym, bill, run, report..." onkeydown="if(event.key==='Enter')doSearch()" oninput="if(!this.value.trim()){document.getElementById('sr').innerHTML='';document.getElementById('sq-hint').style.display=''}" style="margin:0">
         <button class="btn p sm" onclick="doSearch()" style="margin:0">Go</button>
       </div>
       <div id="sq-hint" style="margin-top:18px">
@@ -1107,6 +1147,7 @@ function go(id){
 
 // ── Home ──────────────────────────────────────────────────────────
 async function loadHome(){
+  pomoRender();
   var d=await api('GET','/home');if(!d)return;
   var greet=greetWord();
   document.getElementById('greeting').textContent=greet+(CURRENT_USER?', '+displayName(CURRENT_USER):'')+' · '+fmtDate(d.date);
@@ -1132,18 +1173,25 @@ async function qNote(){
 }
 
 // ── Tasks ─────────────────────────────────────────────────────────
-// ── Pomodoro timer (Tasks tab) ──────────────────────────────────────
+// ── Pomodoro timer (shown on Home and in Tasks) ─────────────────────
 // Pure client-side — no server round trip, keeps ticking as long as the
 // tab is open. Not persisted across reloads by design (it's a short
-// focus session, not data worth saving).
-var pomo={mode:'work',secs:25*60,running:false,timer:null,rendered:false};
+// focus session, not data worth saving). One shared timer, two places
+// it's shown — pomoRender() updates every matching element by class,
+// so both cards always agree.
+var pomo={mode:'work',secs:25*60,running:false,timer:null,focusMin:25,breakMin:5};
 function pomoFmt(n){var m=Math.floor(n/60),s=n%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 function pomoRender(){
-  var elT=document.getElementById('pomo-time'),elM=document.getElementById('pomo-mode'),elB=document.getElementById('pomo-btn');
-  if(!elT)return;
-  elT.textContent=pomoFmt(pomo.secs);
-  elM.textContent=pomo.mode==='work'?'Focus':'Break';
-  elB.textContent=pomo.running?'Pause':'Start';
+  var time=pomoFmt(pomo.secs),mode=pomo.mode==='work'?'Focus':'Break',btnLabel=pomo.running?'Pause':'Start';
+  var caption=pomo.focusMin+' min focus · '+pomo.breakMin+' min break';
+  document.querySelectorAll('.pomo-time').forEach(function(el){el.textContent=time;});
+  document.querySelectorAll('.pomo-mode').forEach(function(el){el.textContent=mode;});
+  document.querySelectorAll('.pomo-btn').forEach(function(el){el.textContent=btnLabel;});
+  document.querySelectorAll('.pomo-caption').forEach(function(el){el.textContent=caption;});
+  if(!pomo.running){
+    document.querySelectorAll('.pomo-focus-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.focusMin;});
+    document.querySelectorAll('.pomo-break-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.breakMin;});
+  }
 }
 function pomoTick(){
   if(pomo.secs<=0){pomoSwitch();return;}
@@ -1152,9 +1200,9 @@ function pomoTick(){
 }
 function pomoSwitch(){
   pomo.mode=pomo.mode==='work'?'break':'work';
-  pomo.secs=pomo.mode==='work'?25*60:5*60;
+  pomo.secs=(pomo.mode==='work'?pomo.focusMin:pomo.breakMin)*60;
   pomoRender();
-  var msg=pomo.mode==='work'?"Break's over — back to it":'Nice work — take a 5 minute break';
+  var msg=pomo.mode==='work'?"Break's over — back to it":'Nice work — take a '+pomo.breakMin+' minute break';
   toast(msg);
   if('Notification' in window&&Notification.permission==='granted'){
     try{new Notification(pomo.mode==='work'?'Focus time':'Break time',{body:msg});}catch(e){}
@@ -1168,7 +1216,16 @@ function pomoToggle(){
 }
 function pomoReset(){
   clearInterval(pomo.timer);
-  pomo.running=false;pomo.mode='work';pomo.secs=25*60;
+  pomo.running=false;pomo.mode='work';pomo.secs=pomo.focusMin*60;
+  pomoRender();
+}
+function pomoSetDurations(){
+  var focusEl=document.querySelector('.pomo-focus-input:focus')||document.querySelector('.pomo-focus-input');
+  var breakEl=document.querySelector('.pomo-break-input:focus')||document.querySelector('.pomo-break-input');
+  var f=Math.max(1,Math.min(180,parseInt(focusEl.value)||25));
+  var b=Math.max(1,Math.min(60,parseInt(breakEl.value)||5));
+  pomo.focusMin=f;pomo.breakMin=b;
+  if(!pomo.running)pomo.secs=(pomo.mode==='work'?f:b)*60;
   pomoRender();
 }
 
