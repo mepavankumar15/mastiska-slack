@@ -266,10 +266,11 @@ select option{background:var(--surface2);color:var(--text)}
 .guide-item .guide-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
 .guide-item .guide-body b{color:var(--text)}
 
-/* Pomodoro timer — three selectable looks (Digital / Ring / Minimal),
-   shared across every place the timer is shown (see pomoCardHTML()). */
-.pomo-style-seg{display:flex;gap:6px;margin-top:0}
-.pomo-style-seg button{flex:1;font-size:12px;font-weight:600;padding:8px 6px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer}
+/* Pomodoro timer — six selectable looks, shared across every place
+   the timer is shown (see pomoCardHTML()): Digital, Ring, Minimal,
+   Timer (solid dial), Flip (flip-clock digits), iOS Round. */
+.pomo-style-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:0}
+.pomo-style-seg button{font-size:11.5px;font-weight:600;padding:8px 4px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer}
 .pomo-style-seg button.on{background:var(--accent-2);border-color:var(--accent-2);color:#1a0f00}
 .pomo-ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;margin:12px 0 16px}
 .pomo-ring{display:none;width:150px;height:150px}
@@ -289,6 +290,32 @@ select option{background:var(--surface2);color:var(--text)}
 .pomo-fs-overlay .pomo-caption{font-size:12px;color:var(--muted-dim);margin-top:6px}
 .pomo-fs-overlay .pomo-time{font-size:min(22vw,120px);font-weight:800;letter-spacing:-.02em;margin:18px 0 28px;font-family:inherit}
 .pomo-fs-overlay .r2{width:100%;max-width:320px}
+.pomo-wake-note{font-size:11px;color:var(--muted-dim);margin-top:10px;line-height:1.5}
+
+/* Timer theme — a solid filled dial, like a classic kitchen timer. */
+.pomo-card.style-timer .pomo-ring-wrap{background:var(--accent-2);border-radius:50%;width:168px;height:168px;margin:12px auto 16px;box-shadow:0 8px 24px rgba(255,138,61,.25)}
+.pomo-card.style-timer .pomo-time{position:static;color:#1a0f00!important;font-size:32px!important;margin:0!important}
+
+/* Flip theme — classic flip-clock/calendar digit tiles. */
+.pomo-flip-wrap{display:none;align-items:center;justify-content:center;gap:4px;margin:14px 0 16px}
+.pomo-card.style-flip .pomo-flip-wrap{display:flex}
+.pomo-card.style-flip .pomo-time{display:none}
+.flip-digit{width:34px;height:48px;background:var(--surface3);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;perspective:220px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.flip-digit::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.4);z-index:1}
+.flip-digit-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800;color:var(--text);display:block;transition:transform .12s ease-in;transform-style:preserve-3d}
+.flip-digit.flipping .flip-digit-val{transform:rotateX(90deg)}
+.flip-colon{font-size:24px;font-weight:800;color:var(--muted);display:flex;align-items:center;padding:0 1px}
+
+/* iOS Round theme — a thick dial with a bright progress arc and a
+   handle dot, close to the stock iPhone Clock app's timer tab. */
+.pomo-card.style-ios .pomo-mode-row{display:none!important}
+.pomo-card.style-ios .pomo-durations{display:none}
+.pomo-card.style-ios .pomo-ring{display:block;width:190px;height:190px}
+.pomo-card.style-ios .pomo-ring circle{stroke-width:11}
+.pomo-card.style-ios .pomo-ring-fg{stroke:var(--accent-2)}
+.pomo-card.style-ios .pomo-time{position:absolute;font-size:34px!important;margin:0!important;font-weight:800}
+.pomo-ios-dot{display:none;position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--accent-2);box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)}
+.pomo-card.style-ios .pomo-ios-dot{display:block}
 .sect{margin-bottom:26px}
 .sect-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .sect-h .t{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
@@ -1163,7 +1190,9 @@ async function qNote(){
 // focus session, not data worth saving). One shared timer, two places
 // it's shown — pomoRender() updates every matching element by class,
 // so both cards always agree.
-var pomo={mode:'work',secs:25*60,running:false,timer:null,focusMin:25,breakMin:5,uiStyle:'digital'};
+var POMO_STYLES=['digital','ring','minimal','timer','flip','ios'];
+var pomo={mode:'work',secs:25*60,running:false,timer:null,endAt:null,focusMin:25,breakMin:5,uiStyle:'digital'};
+var pomoWakeLock=null;
 var POMO_RING_C=2*Math.PI*52; // circumference of the ring SVG's r=52 circle
 function pomoFmt(n){var m=Math.floor(n/60),s=n%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 // Every place the timer appears (Home card, Tasks card, full-screen
@@ -1180,7 +1209,15 @@ function pomoCardHTML(){
     +'<div class="pomo-ring-wrap">'
     +'<svg class="pomo-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="7"/>'
     +'<circle cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" class="pomo-ring-fg" stroke="var(--accent-2)" transform="rotate(-90 60 60)"/></svg>'
+    +'<div class="pomo-ios-dot"></div>'
     +'<div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;letter-spacing:-.02em">25:00</div>'
+    +'<div class="pomo-flip-wrap">'
+    +'<div class="flip-digit" data-pos="0"><span class="flip-digit-val">2</span></div>'
+    +'<div class="flip-digit" data-pos="1"><span class="flip-digit-val">5</span></div>'
+    +'<div class="flip-colon">:</div>'
+    +'<div class="flip-digit" data-pos="2"><span class="flip-digit-val">0</span></div>'
+    +'<div class="flip-digit" data-pos="3"><span class="flip-digit-val">0</span></div>'
+    +'</div>'
     +'</div>'
     +'<div class="r2">'
     +'<button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>'
@@ -1193,16 +1230,20 @@ function pomoCardHTML(){
     +'<input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0"></div>'
     +'</div>'
     +'<div style="margin-top:14px"><span class="flabel" style="margin-bottom:6px">Timer look</span>'
-    +'<div class="seg pomo-style-seg">'
-    +'<button type="button" onclick="pomoSetStyle(\'digital\')">Digital</button>'
-    +'<button type="button" onclick="pomoSetStyle(\'ring\')">Ring</button>'
-    +'<button type="button" onclick="pomoSetStyle(\'minimal\')">Minimal</button>'
-    +'</div></div>';
+    +'<div class="pomo-style-seg">'
+    +'<button type="button" data-style="digital" onclick="pomoSetStyle(\'digital\')">Digital</button>'
+    +'<button type="button" data-style="ring" onclick="pomoSetStyle(\'ring\')">Ring</button>'
+    +'<button type="button" data-style="minimal" onclick="pomoSetStyle(\'minimal\')">Minimal</button>'
+    +'<button type="button" data-style="timer" onclick="pomoSetStyle(\'timer\')">Timer</button>'
+    +'<button type="button" data-style="flip" onclick="pomoSetStyle(\'flip\')">Flip</button>'
+    +'<button type="button" data-style="ios" onclick="pomoSetStyle(\'ios\')">iOS Round</button>'
+    +'</div></div>'
+    +'<div class="pomo-wake-note">While running, this keeps the screen on and stays accurate even if you switch tabs — it can\'t keep ticking live if you leave the app entirely, but it catches up the moment you come back.</div>';
 }
 function pomoInitCards(){
   var saved='digital';
   try{saved=localStorage.getItem('mastiska_pomo_style')||'digital';}catch(e){}
-  pomo.uiStyle=(saved==='ring'||saved==='minimal')?saved:'digital';
+  pomo.uiStyle=POMO_STYLES.indexOf(saved)!==-1?saved:'digital';
   document.querySelectorAll('.pomo-card').forEach(function(el){
     el.innerHTML=pomoCardHTML();
     el.classList.add('style-'+pomo.uiStyle);
@@ -1213,16 +1254,30 @@ function pomoSetStyle(style){
   pomo.uiStyle=style;
   try{localStorage.setItem('mastiska_pomo_style',style);}catch(e){}
   document.querySelectorAll('.pomo-card').forEach(function(el){
-    el.classList.remove('style-digital','style-ring','style-minimal');
+    POMO_STYLES.forEach(function(s){el.classList.remove('style-'+s);});
     el.classList.add('style-'+style);
   });
   pomoRender();
+}
+// Flip-clock digits: only the tiles whose digit actually changed get
+// the flip animation, so a tick doesn't jitter the whole display.
+function pomoFlipTo(el,val){
+  if(!el)return;
+  var inner=el.querySelector('.flip-digit-val');
+  if(el.dataset.val===val)return;
+  el.dataset.val=val;
+  el.classList.add('flipping');
+  setTimeout(function(){
+    inner.textContent=val;
+    el.classList.remove('flipping');
+  },120);
 }
 function pomoRender(){
   var time=pomoFmt(pomo.secs),mode=pomo.mode==='work'?'Focus':'Break',btnLabel=pomo.running?'Pause':'Start';
   var caption=pomo.focusMin+' min focus · '+pomo.breakMin+' min break';
   var total=(pomo.mode==='work'?pomo.focusMin:pomo.breakMin)*60;
   var frac=total>0?pomo.secs/total:0;
+  var digits=time.replace(':','').split('');
   document.querySelectorAll('.pomo-time').forEach(function(el){el.textContent=time;});
   document.querySelectorAll('.pomo-mode').forEach(function(el){el.textContent=mode;});
   document.querySelectorAll('.pomo-btn').forEach(function(el){el.textContent=btnLabel;});
@@ -1231,22 +1286,37 @@ function pomoRender(){
     el.style.strokeDasharray=POMO_RING_C;
     el.style.strokeDashoffset=POMO_RING_C*(1-frac);
   });
+  document.querySelectorAll('.pomo-ios-dot').forEach(function(dot){
+    var angleDeg=-90+360*frac, rad=angleDeg*Math.PI/180;
+    dot.style.left=(50+43.3*Math.cos(rad))+'%';
+    dot.style.top=(50+43.3*Math.sin(rad))+'%';
+  });
+  document.querySelectorAll('.pomo-flip-wrap').forEach(function(wrap){
+    for(var i=0;i<4;i++)pomoFlipTo(wrap.querySelector('.flip-digit[data-pos="'+i+'"]'),digits[i]);
+  });
   document.querySelectorAll('.pomo-style-seg button').forEach(function(btn){
-    btn.classList.toggle('on',btn.textContent.trim().toLowerCase()===pomo.uiStyle);
+    btn.classList.toggle('on',btn.dataset.style===pomo.uiStyle);
   });
   if(!pomo.running){
     document.querySelectorAll('.pomo-focus-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.focusMin;});
     document.querySelectorAll('.pomo-break-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.breakMin;});
   }
 }
+// Ticking is timestamp-based (endAt), not a bare per-second counter —
+// browsers throttle setInterval in a background tab, so a counter
+// would drift. Recomputing from Date.now() every tick (and again the
+// instant the tab becomes visible) means it's always showing the true
+// remaining time, even after minutes in the background.
 function pomoTick(){
-  if(pomo.secs<=0){pomoSwitch();return;}
-  pomo.secs--;
-  pomoRender();
+  if(!pomo.running||pomo.endAt==null)return;
+  var remaining=Math.max(0,Math.round((pomo.endAt-Date.now())/1000));
+  if(remaining<=0){pomoSwitch();return;}
+  if(remaining!==pomo.secs){pomo.secs=remaining;pomoRender();}
 }
 function pomoSwitch(){
   pomo.mode=pomo.mode==='work'?'break':'work';
   pomo.secs=(pomo.mode==='work'?pomo.focusMin:pomo.breakMin)*60;
+  if(pomo.running)pomo.endAt=Date.now()+pomo.secs*1000;
   pomoRender();
   var msg=pomo.mode==='work'?"Break's over — back to it":'Nice work — take a '+pomo.breakMin+' minute break';
   toast(msg);
@@ -1254,15 +1324,32 @@ function pomoSwitch(){
     try{new Notification(pomo.mode==='work'?'Focus time':'Break time',{body:msg});}catch(e){}
   }
 }
+async function pomoAcquireWakeLock(){
+  if(!('wakeLock' in navigator))return;
+  try{
+    pomoWakeLock=await navigator.wakeLock.request('screen');
+    pomoWakeLock.addEventListener('release',function(){pomoWakeLock=null;});
+  }catch(e){/* denied, battery saver, or unsupported — fail quietly */}
+}
+function pomoReleaseWakeLock(){
+  if(pomoWakeLock){try{pomoWakeLock.release();}catch(e){}pomoWakeLock=null;}
+}
 function pomoToggle(){
   pomo.running=!pomo.running;
-  if(pomo.running)pomo.timer=setInterval(pomoTick,1000);
-  else clearInterval(pomo.timer);
+  if(pomo.running){
+    pomo.endAt=Date.now()+pomo.secs*1000;
+    pomo.timer=setInterval(pomoTick,1000);
+    pomoAcquireWakeLock();
+  }else{
+    clearInterval(pomo.timer);
+    pomoReleaseWakeLock();
+  }
   pomoRender();
 }
 function pomoReset(){
   clearInterval(pomo.timer);
-  pomo.running=false;pomo.mode='work';pomo.secs=pomo.focusMin*60;
+  pomoReleaseWakeLock();
+  pomo.running=false;pomo.mode='work';pomo.secs=pomo.focusMin*60;pomo.endAt=null;
   pomoRender();
 }
 function pomoSetDurations(){
@@ -1271,7 +1358,8 @@ function pomoSetDurations(){
   var f=Math.max(1,Math.min(180,parseInt(focusEl.value)||25));
   var b=Math.max(1,Math.min(60,parseInt(breakEl.value)||5));
   pomo.focusMin=f;pomo.breakMin=b;
-  if(!pomo.running)pomo.secs=(pomo.mode==='work'?f:b)*60;
+  if(!pomo.running){pomo.secs=(pomo.mode==='work'?f:b)*60;}
+  else{pomo.secs=(pomo.mode==='work'?f:b)*60;pomo.endAt=Date.now()+pomo.secs*1000;}
   pomoRender();
 }
 function pomoOpenFullscreen(){
@@ -1285,6 +1373,17 @@ function pomoCloseFullscreen(){
 }
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&document.getElementById('pomo-fs').classList.contains('on'))pomoCloseFullscreen();
+});
+// Resync the instant the tab/app comes back to the foreground — a
+// background tab can have its timers paused entirely by the browser,
+// so this is what actually makes the countdown "correct again" rather
+// than silently stuck. Also re-acquire the wake lock, since the OS
+// releases it automatically whenever the page is hidden.
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&pomo.running){
+    pomoTick();
+    pomoAcquireWakeLock();
+  }
 });
 pomoInitCards();
 
