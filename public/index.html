@@ -265,6 +265,30 @@ select option{background:var(--surface2);color:var(--text)}
 .guide-item[open] summary::after{content:'–'}
 .guide-item .guide-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
 .guide-item .guide-body b{color:var(--text)}
+
+/* Pomodoro timer — three selectable looks (Digital / Ring / Minimal),
+   shared across every place the timer is shown (see pomoCardHTML()). */
+.pomo-style-seg{display:flex;gap:6px;margin-top:0}
+.pomo-style-seg button{flex:1;font-size:12px;font-weight:600;padding:8px 6px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer}
+.pomo-style-seg button.on{background:var(--accent-2);border-color:var(--accent-2);color:#1a0f00}
+.pomo-ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;margin:12px 0 16px}
+.pomo-ring{display:none;width:150px;height:150px}
+.pomo-ring-fg{stroke-dasharray:326.7;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.pomo-card.style-ring .pomo-ring{display:block}
+.pomo-card.style-ring .pomo-time{position:absolute;font-size:28px!important;margin:0!important}
+.pomo-card.style-minimal .pomo-mode-row{display:none!important}
+.pomo-card.style-minimal .pomo-durations{display:none}
+.pomo-card.style-minimal .pomo-ring-wrap{margin:2px 0 10px}
+.pomo-card.style-minimal .pomo-time{font-size:30px!important;margin:0!important}
+.pomo-expand-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:2px;display:flex;align-items:center}
+.pomo-expand-btn:active{transform:scale(.9)}
+.pomo-fs-overlay{position:fixed;inset:0;background:var(--bg,#0a0a0a);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.pomo-fs-overlay.on{display:flex}
+.pomo-fs-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--muted);cursor:pointer;padding:8px}
+.pomo-fs-overlay .pomo-mode{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pomo-fs-overlay .pomo-caption{font-size:12px;color:var(--muted-dim);margin-top:6px}
+.pomo-fs-overlay .pomo-time{font-size:min(22vw,120px);font-weight:800;letter-spacing:-.02em;margin:18px 0 28px;font-family:inherit}
+.pomo-fs-overlay .r2{width:100%;max-width:320px}
 .sect{margin-bottom:26px}
 .sect-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .sect-h .t{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
@@ -524,27 +548,7 @@ select option{background:var(--surface2);color:var(--text)}
         <div class="l">Tasks done today</div>
         <div class="chip">₹<b id="st-spend">—</b> spent today</div>
       </div>
-      <div class="surface" style="margin-bottom:16px">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" class="pomo-mode">Focus</span>
-          <span class="mono pomo-caption" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
-        </div>
-        <div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
-        <div class="r2">
-          <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
-          <button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
-        </div>
-        <div class="r2" style="margin-top:8px">
-          <div>
-            <span class="flabel" style="margin-bottom:4px">Focus (min)</span>
-            <input type="number" class="pomo-focus-input mono" min="1" max="180" value="25" onchange="pomoSetDurations()" style="margin:0">
-          </div>
-          <div>
-            <span class="flabel" style="margin-bottom:4px">Break (min)</span>
-            <input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0">
-          </div>
-        </div>
-      </div>
+      <div class="surface pomo-card" style="margin-bottom:16px"></div>
       <div class="sect">
         <div class="sect-h"><span class="t">Today</span></div>
         <div class="ledger" id="hl"></div>
@@ -566,27 +570,7 @@ select option{background:var(--surface2);color:var(--text)}
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 12.3l2.3 2.3 4.7-5"/></svg>Tasks</h2>
         <div class="seg"><button class="on" id="td-today" onclick="setDay(false)">Today</button><button id="td-tmrw" onclick="setDay(true)">Tomorrow</button></div>
       </div>
-      <div class="surface" style="margin-bottom:16px">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" class="pomo-mode">Focus</span>
-          <span class="mono pomo-caption" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>
-        </div>
-        <div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.02em">25:00</div>
-        <div class="r2">
-          <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
-          <button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
-        </div>
-        <div class="r2" style="margin-top:8px">
-          <div>
-            <span class="flabel" style="margin-bottom:4px">Focus (min)</span>
-            <input type="number" class="pomo-focus-input mono" min="1" max="180" value="25" onchange="pomoSetDurations()" style="margin:0">
-          </div>
-          <div>
-            <span class="flabel" style="margin-bottom:4px">Break (min)</span>
-            <input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0">
-          </div>
-        </div>
-      </div>
+      <div class="surface pomo-card" style="margin-bottom:16px"></div>
       <div class="sect">
         <div class="sect-h"><span class="t mono" id="td-lbl">Today</span></div>
         <div class="ledger" id="tl"><div class="sp">Loading…</div></div>
@@ -1179,15 +1163,77 @@ async function qNote(){
 // focus session, not data worth saving). One shared timer, two places
 // it's shown — pomoRender() updates every matching element by class,
 // so both cards always agree.
-var pomo={mode:'work',secs:25*60,running:false,timer:null,focusMin:25,breakMin:5};
+var pomo={mode:'work',secs:25*60,running:false,timer:null,focusMin:25,breakMin:5,uiStyle:'digital'};
+var POMO_RING_C=2*Math.PI*52; // circumference of the ring SVG's r=52 circle
 function pomoFmt(n){var m=Math.floor(n/60),s=n%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+// Every place the timer appears (Home card, Tasks card, full-screen
+// overlay) is built from this same markup, so a style switch or a
+// tick only ever has to update one set of classes everywhere.
+function pomoCardHTML(){
+  return '<div class="pomo-mode-row" style="display:flex;align-items:center;justify-content:space-between">'
+    +'<span style="font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)" class="pomo-mode">Focus</span>'
+    +'<div style="display:flex;align-items:center;gap:12px">'
+    +'<span class="mono pomo-caption" style="font-size:10.5px;color:var(--muted-dim)">25 min focus · 5 min break</span>'
+    +'<button type="button" class="pomo-expand-btn" onclick="pomoOpenFullscreen()" title="Full screen" aria-label="Full screen">'
+    +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>'
+    +'</button></div></div>'
+    +'<div class="pomo-ring-wrap">'
+    +'<svg class="pomo-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="7"/>'
+    +'<circle cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" class="pomo-ring-fg" stroke="var(--accent-2)" transform="rotate(-90 60 60)"/></svg>'
+    +'<div class="mono pomo-time" style="font-size:46px;font-weight:800;text-align:center;letter-spacing:-.02em">25:00</div>'
+    +'</div>'
+    +'<div class="r2">'
+    +'<button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>'
+    +'<button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>'
+    +'</div>'
+    +'<div class="pomo-durations r2" style="margin-top:8px">'
+    +'<div><span class="flabel" style="margin-bottom:4px">Focus (min)</span>'
+    +'<input type="number" class="pomo-focus-input mono" min="1" max="180" value="25" onchange="pomoSetDurations()" style="margin:0"></div>'
+    +'<div><span class="flabel" style="margin-bottom:4px">Break (min)</span>'
+    +'<input type="number" class="pomo-break-input mono" min="1" max="60" value="5" onchange="pomoSetDurations()" style="margin:0"></div>'
+    +'</div>'
+    +'<div style="margin-top:14px"><span class="flabel" style="margin-bottom:6px">Timer look</span>'
+    +'<div class="seg pomo-style-seg">'
+    +'<button type="button" onclick="pomoSetStyle(\'digital\')">Digital</button>'
+    +'<button type="button" onclick="pomoSetStyle(\'ring\')">Ring</button>'
+    +'<button type="button" onclick="pomoSetStyle(\'minimal\')">Minimal</button>'
+    +'</div></div>';
+}
+function pomoInitCards(){
+  var saved='digital';
+  try{saved=localStorage.getItem('mastiska_pomo_style')||'digital';}catch(e){}
+  pomo.uiStyle=(saved==='ring'||saved==='minimal')?saved:'digital';
+  document.querySelectorAll('.pomo-card').forEach(function(el){
+    el.innerHTML=pomoCardHTML();
+    el.classList.add('style-'+pomo.uiStyle);
+  });
+  pomoRender();
+}
+function pomoSetStyle(style){
+  pomo.uiStyle=style;
+  try{localStorage.setItem('mastiska_pomo_style',style);}catch(e){}
+  document.querySelectorAll('.pomo-card').forEach(function(el){
+    el.classList.remove('style-digital','style-ring','style-minimal');
+    el.classList.add('style-'+style);
+  });
+  pomoRender();
+}
 function pomoRender(){
   var time=pomoFmt(pomo.secs),mode=pomo.mode==='work'?'Focus':'Break',btnLabel=pomo.running?'Pause':'Start';
   var caption=pomo.focusMin+' min focus · '+pomo.breakMin+' min break';
+  var total=(pomo.mode==='work'?pomo.focusMin:pomo.breakMin)*60;
+  var frac=total>0?pomo.secs/total:0;
   document.querySelectorAll('.pomo-time').forEach(function(el){el.textContent=time;});
   document.querySelectorAll('.pomo-mode').forEach(function(el){el.textContent=mode;});
   document.querySelectorAll('.pomo-btn').forEach(function(el){el.textContent=btnLabel;});
   document.querySelectorAll('.pomo-caption').forEach(function(el){el.textContent=caption;});
+  document.querySelectorAll('.pomo-ring-fg').forEach(function(el){
+    el.style.strokeDasharray=POMO_RING_C;
+    el.style.strokeDashoffset=POMO_RING_C*(1-frac);
+  });
+  document.querySelectorAll('.pomo-style-seg button').forEach(function(btn){
+    btn.classList.toggle('on',btn.textContent.trim().toLowerCase()===pomo.uiStyle);
+  });
   if(!pomo.running){
     document.querySelectorAll('.pomo-focus-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.focusMin;});
     document.querySelectorAll('.pomo-break-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.breakMin;});
@@ -1228,6 +1274,19 @@ function pomoSetDurations(){
   if(!pomo.running)pomo.secs=(pomo.mode==='work'?f:b)*60;
   pomoRender();
 }
+function pomoOpenFullscreen(){
+  document.getElementById('pomo-fs').classList.add('on');
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e){}
+  pomoRender();
+}
+function pomoCloseFullscreen(){
+  document.getElementById('pomo-fs').classList.remove('on');
+  try{document.fullscreenElement&&document.exitFullscreen&&document.exitFullscreen().catch(function(){});}catch(e){}
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.getElementById('pomo-fs').classList.contains('on'))pomoCloseFullscreen();
+});
+pomoInitCards();
 
 async function loadTasks(){
   pomoRender();
@@ -1618,5 +1677,21 @@ function boot(){loadHome();buildMG();}
   }
 })();
 </script>
+
+<!-- Pomodoro full screen mode — one shared overlay, opt-in via the
+     expand icon on any timer card. Reuses the same pomo-* classes so
+     it always shows whatever the timer is currently doing. -->
+<div class="pomo-fs-overlay" id="pomo-fs">
+  <button type="button" class="pomo-fs-close" onclick="pomoCloseFullscreen()" aria-label="Close full screen">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <span class="pomo-mode">Focus</span>
+  <div class="mono pomo-time">25:00</div>
+  <span class="pomo-caption">25 min focus · 5 min break</span>
+  <div class="r2" style="margin-top:22px">
+    <button class="btn g" onclick="pomoReset()" style="margin:0">Reset</button>
+    <button class="btn p pomo-btn" onclick="pomoToggle()" style="margin:0">Start</button>
+  </div>
+</div>
 </body>
 </html>
