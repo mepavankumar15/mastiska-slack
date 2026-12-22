@@ -439,7 +439,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -793,13 +793,26 @@ select option{background:var(--surface2);color:var(--text)}
           <summary>Search</summary>
           <div class="guide-body">
             Search looks for the exact word or words you type, across everything you've saved — tasks, notes, workouts, expenses. It's not a chatbot, so a short specific word (like "gym" or a person's name) works much better than a full question.
-            <div style="margin-top:12px;font-weight:600;color:var(--text)">Try typing one of these:</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('gym')},50)">gym</button>
-              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('bill')},50)">bill</button>
-              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('run')},50)">run</button>
-              <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('report')},50)">report</button>
+            <div style="margin-top:12px;font-weight:600;color:var(--text)">A few examples of what to type, and what you'll get back:</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+              <div>
+                <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('gym')},50)">gym</button>
+                <div style="margin-top:4px">Every workout you've logged, plus any task or reminder that mentions "gym" — e.g. "Gym at 6pm" or "Book gym slot".</div>
+              </div>
+              <div>
+                <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('bill')},50)">bill</button>
+                <div style="margin-top:4px">Expense entries with "bill" in them (electricity bill, phone bill), and tasks like "Pay water bill".</div>
+              </div>
+              <div>
+                <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('run')},50)">run</button>
+                <div style="margin-top:4px">Running workouts, and any task or note mentioning a run — good example of a word that shows up across more than one section at once.</div>
+              </div>
+              <div>
+                <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('report')},50)">report</button>
+                <div style="margin-top:4px">Notes or tasks about a report — try a project name or a person's name the same way to find everything tied to them.</div>
+              </div>
             </div>
+            <div style="margin-top:12px">Tap any word above to jump straight into Search with that result, or just type your own in the search bar.</div>
           </div>
         </details>
 
