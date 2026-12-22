@@ -513,6 +513,59 @@ async function checkDueReminders(): Promise<void> {
   }
 }
 
+// ── End-of-day "tasks still left" scheduler ──────────────────────
+// Runs every minute too, but only does anything from 22:00 IST
+// onward: once it's past 22:00 and a user still has unchecked tasks
+// for today, send one push and remember it in notified_eod_tasks so
+// it doesn't repeat for the rest of the evening. If someone connects
+// push, or the server restarts, after 22:00, they still get caught
+// by this (it isn't a one-shot "exactly at 22:00:00" check).
+async function checkEndOfDayTasks(): Promise<void> {
+  if (!pushEnabled) return;
+  const hhmm = istTime(); // "HH:MM"
+  if (hhmm < "22:00") return;
+  const today = istDate();
+  try {
+    const { rows: users } = await pool.query(`
+      SELECT u.* FROM users u
+      WHERE u.vault_ready = true
+        AND (
+          (u.vault_provider = 'google' AND u.google_token IS NOT NULL AND u.google_folder_id IS NOT NULL)
+          OR (u.vault_provider = 'github' AND u.github_token IS NOT NULL AND u.github_owner IS NOT NULL AND u.github_repo IS NOT NULL)
+        )
+        AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id)
+        AND NOT EXISTS (SELECT 1 FROM notified_eod_tasks e WHERE e.user_id = u.id AND e.task_date = $1)
+    `, [today]);
+    for (const u of users) {
+      try {
+        const vault = u.vault_provider === "google"
+          ? new GoogleVaultAdapter(decrypt(u.google_token), u.google_folder_id, decryptOrNull(u.google_refresh_token), u.id)
+          : new GithubVaultAdapter(decrypt(u.github_token), u.github_owner, u.github_repo, decryptOrNull(u.github_refresh_token), u.id);
+        const tasks = await loadTasks(vault, today);
+        const left = tasks.filter(t => !t.done).length;
+        if (left > 0) {
+          await sendPushToUser(u.id, {
+            title: "Still open today",
+            body: `${left} task${left === 1 ? "" : "s"} left for today — a quick look before the day ends?`,
+            tag: `eod-${today}`,
+            url: "/",
+          });
+        }
+        // Mark the day done either way (0 left is still "handled"), so
+        // this never re-queries a user's vault twice in one evening.
+        await pool.query(
+          "INSERT INTO notified_eod_tasks (user_id, task_date) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+          [u.id, today]
+        );
+      } catch (e: any) {
+        console.error(`[eod-scheduler] user ${u.id} failed:`, e?.message || e);
+      }
+    }
+  } catch (e: any) {
+    console.error("[eod-scheduler] query failed:", e?.message || e);
+  }
+}
+
 (async () => {
   try {
     await migrate();
@@ -530,6 +583,9 @@ async function checkDueReminders(): Promise<void> {
 ║   Push notifications: ${pushEnabled ? "enabled " : "disabled"}            ║
 ╚══════════════════════════════════════════╝
 `);
-    if (pushEnabled) setInterval(checkDueReminders, 60_000);
+    if (pushEnabled) {
+      setInterval(checkDueReminders, 60_000);
+      setInterval(checkEndOfDayTasks, 60_000);
+    }
   });
 })();

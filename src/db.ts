@@ -78,6 +78,17 @@ CREATE TABLE IF NOT EXISTS notified_reminders (
   notified_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, reminder_key)
 );
+
+-- Dedupe table for the 22:00 "tasks still left today" nudge — one row
+-- per user per IST calendar date, so the once-a-minute scheduler only
+-- ever sends it once a day even though it keeps matching for hours
+-- after 22:00 (e.g. if the server restarts mid-evening).
+CREATE TABLE IF NOT EXISTS notified_eod_tasks (
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  task_date    TEXT NOT NULL,
+  notified_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, task_date)
+);
 `;
 
 // Columns added after the initial release — CREATE TABLE IF NOT EXISTS
