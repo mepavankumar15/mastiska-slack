@@ -19,6 +19,20 @@ export const fmtIST = (ms: number) => {
   return `${date} · ${time}`;
 };
 
+// Raw "YYYY-MM-DD HH:MM" in IST — this is the on-disk line format
+// REMINDER_LINE parses back out, kept separate from fmtIST's friendly
+// display string above (a reminder written with the friendly format
+// would never match REMINDER_LINE again, so loadReminders() would
+// silently drop it — new reminders would be saved but never show up).
+export const rawIST = (ms: number): { date: string; time: string } => {
+  const d = new Date(ms + 5.5 * 3600000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    date: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+    time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`,
+  };
+};
+
 const istParts = (ms: number) => {
   const d = new Date(ms + 5.5 * 3600000);
   return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate() };

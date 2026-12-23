@@ -19,7 +19,7 @@ import { askAI, DEFAULT_AI_MODEL } from "./lib/ai";
 import { MUSCLE_GROUPS, formatExercise, parseGymDay } from "./lib/gym";
 import { parseExpenses } from "./lib/expenses";
 import { loadHabits } from "./lib/habits";
-import { loadReminders, markReminder, parseWhen, fmtIST, REMINDER_FILE } from "./lib/reminders";
+import { loadReminders, markReminder, parseWhen, fmtIST, rawIST, REMINDER_FILE } from "./lib/reminders";
 import { fetchPage } from "./lib/links";
 import { buildWeeklyReview } from "./lib/review";
 import { findInVault } from "./lib/search";
@@ -331,7 +331,8 @@ app.post("/api/reminders", requireAuth, requireVault, async (req, res) => {
     const parsed = parseWhen(when + " " + text);
     if (!parsed || parsed.whenMs <= Date.now()) { res.json({ error: "Couldn't parse that time" }); return; }
     const whenMs = Math.ceil(parsed.whenMs / 60000) * 60000;
-    const line = `- [ ] ${fmtIST(whenMs)} | ${text}`;
+    const { date, time } = rawIST(whenMs);
+    const line = `- [ ] ${date} ${time} | ${text}`;
     const ok = await req.vault!.appendEntry(REMINDER_FILE, "# Reminders\n\n", line);
     res.json({ ok, when: fmtIST(whenMs) });
   } catch (e: any) {
@@ -418,11 +419,11 @@ app.post("/api/review", requireAuth, requireVault, async (req, res) => {
 app.get("/api/search", requireAuth, requireVault, async (req, res) => {
   try {
     const q = qp(req.query.q).trim();
-    if (!q) { res.json({ result: "" }); return; }
+    if (!q) { res.json({ query: "", total: 0, hits: [], truncated: false }); return; }
     const result = await findInVault(req.vault!, q);
-    res.json({ result });
+    res.json(result);
   } catch (e: any) {
-    res.json({ result: "", error: e.message });
+    res.json({ query: "", total: 0, hits: [], truncated: false, error: e.message });
   }
 });
 

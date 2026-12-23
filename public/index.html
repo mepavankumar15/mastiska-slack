@@ -266,6 +266,18 @@ select option{background:var(--surface2);color:var(--text)}
 .guide-item .guide-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
 .guide-item .guide-body b{color:var(--text)}
 
+/* Search results — a clean readable list, not a raw file/markdown dump. */
+.sr-summary{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.sr-list{padding:4px 16px}
+.sr-hit{padding:13px 0;border-bottom:1px solid var(--border)}
+.sr-hit:last-child{border-bottom:none}
+.sr-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sr-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:var(--accent-2);background:rgba(255,138,61,.12);border-radius:6px;padding:3px 8px}
+.sr-date{font-size:11.5px;color:var(--muted-dim)}
+.sr-text{font-size:13.5px;color:var(--text);line-height:1.55}
+.sr-text.done{color:var(--muted-dim);text-decoration:line-through}
+.sr-more{font-size:12px;color:var(--muted-dim);margin-top:12px;text-align:center}
+
 /* Pomodoro timer — five selectable looks, shared across every place
    the timer is shown (see pomoCardHTML()): Digital, Minimal,
    Timer (solid dial), Flip (flip-clock digits), iOS Round. Full
@@ -439,7 +451,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -794,22 +806,30 @@ select option{background:var(--surface2);color:var(--text)}
           <div class="guide-body">
             Search looks for the exact word or words you type, across everything you've saved — tasks, notes, workouts, expenses. It's not a chatbot, so a short specific word (like "gym" or a person's name) works much better than a full question.
             <div style="margin-top:12px;font-weight:600;color:var(--text)">A few examples of what to type, and what you'll get back:</div>
-            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">
               <div>
                 <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('gym')},50)">gym</button>
                 <div style="margin-top:4px">Every workout you've logged, plus any task or reminder that mentions "gym" — e.g. "Gym at 6pm" or "Book gym slot".</div>
+                <div style="margin-top:8px"><button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('gym week')},50)">gym week</button></div>
+                <div style="margin-top:4px">Type two words and only lines with <b>both</b> show up — this narrows it to your weekly review lines about gym, not every single gym task too.</div>
               </div>
               <div>
                 <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('bill')},50)">bill</button>
                 <div style="margin-top:4px">Expense entries with "bill" in them (electricity bill, phone bill), and tasks like "Pay water bill".</div>
+                <div style="margin-top:8px"><button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('electricity bill')},50)">electricity bill</button></div>
+                <div style="margin-top:4px">Narrows it down to just the electricity bill, instead of every kind of bill you've logged.</div>
               </div>
               <div>
                 <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('run')},50)">run</button>
                 <div style="margin-top:4px">Running workouts, and any task or note mentioning a run — good example of a word that shows up across more than one section at once.</div>
+                <div style="margin-top:8px"><button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('morning run')},50)">morning run</button></div>
+                <div style="margin-top:4px">Only matches lines that mention a run <b>and</b> morning — handy once a plain "run" brings back too much.</div>
               </div>
               <div>
                 <button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('report')},50)">report</button>
                 <div style="margin-top:4px">Notes or tasks about a report — try a project name or a person's name the same way to find everything tied to them.</div>
+                <div style="margin-top:8px"><button type="button" class="chip" onclick="go('search');setTimeout(function(){runExampleSearch('weekly report')},50)">weekly report</button></div>
+                <div style="margin-top:4px">Stacks another word on top of "report" the same way you'd stack any two words — try it with your own project or client name.</div>
               </div>
             </div>
             <div style="margin-top:12px">Tap any word above to jump straight into Search with that result, or just type your own in the search bar.</div>
@@ -1649,7 +1669,19 @@ async function doSearch(){
   document.getElementById('sq-hint').style.display='none';
   document.getElementById('sr').innerHTML='<div class="sp">Searching…</div>';
   var r=await api('GET','/search?q='+encodeURIComponent(q));
-  document.getElementById('sr').innerHTML=r?.result?`<pre class="mono" style="font-size:12px;white-space:pre-wrap;line-height:1.7;color:var(--muted)">${esc(r.result)}</pre>`:'<div class="ledger-empty">No results</div>';
+  document.getElementById('sr').innerHTML=renderSearchResults(r,q);
+}
+function renderSearchResults(r,q){
+  if(!r||!r.total){
+    return '<div class="ledger-empty">No matches for "'+esc(q)+'". Try fewer or different words.</div>';
+  }
+  var rows=r.hits.map(function(h){
+    var meta='<span class="sr-badge">'+esc(h.label)+'</span>'+(h.dateLabel?'<span class="sr-date">'+esc(h.dateLabel)+'</span>':'');
+    return '<div class="sr-hit"><div class="sr-meta">'+meta+'</div><div class="sr-text'+(h.done?' done':'')+'">'+esc(h.text)+'</div></div>';
+  }).join('');
+  var summary=r.total+' match'+(r.total===1?'':'es')+' for "'+esc(r.query)+'"';
+  var more=r.truncated?'<div class="sr-more">Showing the newest '+r.hits.length+' — try a more specific word to narrow it down.</div>':'';
+  return '<div class="sr-summary">'+summary+'</div><div class="surface sr-list">'+rows+'</div>'+more;
 }
 function runExampleSearch(term){
   document.getElementById('sq').value=term;
