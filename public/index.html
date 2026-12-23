@@ -265,6 +265,9 @@ select option{background:var(--surface2);color:var(--text)}
 .guide-item[open] summary::after{content:'–'}
 .guide-item .guide-body{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
 .guide-item .guide-body b{color:var(--text)}
+.guide-example{margin-top:10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.guide-example .ex-label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--accent-2);margin-bottom:4px}
+.guide-example .ex-body{font-size:12.5px;color:var(--text);line-height:1.6;font-family:var(--mono)}
 
 /* Search results — a clean readable list, not a raw file/markdown dump. */
 .sr-summary{font-size:12.5px;color:var(--muted);margin-bottom:10px}
@@ -753,52 +756,72 @@ select option{background:var(--surface2);color:var(--text)}
 
         <details class="guide-item">
           <summary>Tasks</summary>
-          <div class="guide-body">Your to-do list. Type what you need to do in the box — one task per line, or separate a few with semicolons — then tap <b>Add to today</b> (or <b>Add to tomorrow</b> if you're planning ahead). Tap the circle next to a task to check it off. <b>Carry over unfinished</b> moves anything you didn't finish yesterday into today, so nothing quietly disappears.</div>
+          <div class="guide-body">Your to-do list. Type what you need to do in the box — one task per line, or separate a few with semicolons — then tap <b>Add to today</b> (or <b>Add to tomorrow</b> if you're planning ahead). Tap the circle next to a task to check it off. <b>Carry over unfinished</b> moves anything you didn't finish yesterday into today, so nothing quietly disappears.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">Buy groceries; Call mom; Finish report</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Focus timer (Pomodoro)</summary>
-          <div class="guide-body">At the top of Tasks there's a focus timer. Tap <b>Start</b> to begin a 25-minute focus block; when it ends you'll get a short break, then it switches back automatically. Tap <b>Pause</b> to stop it and <b>Reset</b> to start over. It's just for this session — it doesn't save anything.</div>
+          <div class="guide-body">At the top of Tasks and Home there's a focus timer. Tap <b>Start</b> to begin a focus block; when it ends you'll get a short break, then it switches back automatically. You can change how long each one runs, pick a different look (Digital, Minimal, Timer, Flip, iOS Round), and expand it to full screen. Tap <b>Pause</b> to stop it and <b>Reset</b> to start over. It's just for this session — it doesn't save anything.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">Focus: 50 min · Break: 10 min — good for a longer deep-work block instead of the default 25/5.</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Gym</summary>
-          <div class="guide-body">Log a workout as you go. Pick a muscle group, type the exercise name, then the weight and sets/reps, and tap <b>+ Add exercise</b>. Keep adding exercises for everything you did that session, then tap <b>Save workout</b> once at the end.</div>
+          <div class="guide-body">Log a workout as you go. Pick a muscle group, type the exercise name, then the weight and sets/reps, and tap <b>+ Add exercise</b>. Keep adding exercises for everything you did that session, then tap <b>Save workout</b> once at the end.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">Chest &amp; Triceps → Bench press, 60kg, 4 sets × 8 reps → + Add exercise → repeat for each exercise → Save workout</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Money</summary>
-          <div class="guide-body">Log what you spend as it happens. Enter the amount, pick a category, add a note if you want one, and tap <b>Add</b>. Your monthly total and the breakdown by category update by themselves — there's nothing else to do.</div>
+          <div class="guide-body">Log what you spend as it happens. Enter the amount, pick a category, add a note if you want one, and tap <b>Add</b>. Your monthly total and the breakdown by category update by themselves — there's nothing else to do.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">₹450 · Food · "Lunch with the team" → Add</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Notes</summary>
-          <div class="guide-body">A place to write freely — journal entries, meeting notes, anything. Tap <b>Save</b> when you're done. If you've added an AI key in Settings, <b>Summarize this week</b> gives you a quick recap pulled from everything you wrote.</div>
+          <div class="guide-body">A place to write freely — journal entries, meeting notes, anything. Tap <b>Save</b> when you're done. If you've added an AI key in Settings, <b>Summarize this week</b> gives you a quick recap pulled from everything you wrote.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">"Good call with the client today — send the proposal by Friday, follow up Monday if no reply."</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Habits</summary>
-          <div class="guide-body">Track something you do daily — water, reading, meditation, whatever you want to build a streak on. Type the habit and, if it has one, a value (like "8 glasses"), then tap <b>Log</b>. Leave the value blank for a simple done/not-done habit.</div>
+          <div class="guide-body">Track something you do daily — water, reading, meditation, whatever you want to build a streak on. Type the habit and, if it has one, a value (like "8 glasses"), then tap <b>Log</b>. Leave the value blank for a simple done/not-done habit.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">Water · 8 glasses — or just "Meditation" with no value, for a plain done/not-done streak.</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Reminders</summary>
-          <div class="guide-body">Set something to be reminded about on a specific day and time. If you've turned on notifications in Settings, you'll get a real alert on your phone or laptop at that time — even if the app is closed.</div>
+          <div class="guide-body">Set something to be reminded about on a specific day and time. If you've turned on notifications in Settings, you'll get a real alert on your phone or laptop at that time — even if the app is closed.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">"Call the dentist" · Today · 5:30 PM</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Ideas</summary>
-          <div class="guide-body">A dumping ground for anything on your mind before it's lost — a content idea or a project idea. Just write, pick which kind it is, and save. You don't need to tidy it up first; that's what this screen is for.</div>
+          <div class="guide-body">A dumping ground for anything on your mind before it's lost — a content idea or a project idea. Just write, pick which kind it is, and save. You don't need to tidy it up first; that's what this screen is for.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">"An app that tracks how many pages you actually read each week" → tap Project idea</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Reading list (Links)</summary>
-          <div class="guide-body">Paste a link to save it for later. We'll fetch the title and a short summary automatically, so you don't have to remember why you saved it.</div>
+          <div class="guide-body">Paste a link to save it for later. We'll fetch the title and a short summary automatically, so you don't have to remember why you saved it.
+            <div class="guide-example"><span class="ex-label">Example</span><span class="ex-body">https://example.com/an-interesting-article → Save with summary</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
           <summary>Weekly review</summary>
-          <div class="guide-body">Tap <b>Generate review</b> to get a short written summary of your week — tasks finished, money spent, workouts logged — pulled together automatically. This needs an AI key added in Settings first.</div>
+          <div class="guide-body">Tap <b>Generate review</b> to get a short written summary of your week — tasks finished, money spent, workouts logged — pulled together automatically. This needs an AI key added in Settings first.
+            <div class="guide-example"><span class="ex-label">Example output</span><span class="ex-body">"You finished 18 of 22 tasks, logged 3 gym sessions, and spent ₹4,200 — mostly on food."</span></div>
+          </div>
         </details>
 
         <details class="guide-item">
