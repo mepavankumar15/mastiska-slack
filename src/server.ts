@@ -23,6 +23,8 @@ import { loadReminders, markReminder, parseWhen, fmtIST, rawIST, REMINDER_FILE }
 import { fetchPage } from "./lib/links";
 import { buildWeeklyReview } from "./lib/review";
 import { findInVault } from "./lib/search";
+import { askVault } from "./lib/ask";
+import { suggestCategory } from "./lib/categorize";
 import { pushEnabled, vapidPublicKey, sendPushToUser } from "./lib/push";
 import { decrypt, decryptOrNull } from "./lib/crypto";
 import { GithubVaultAdapter } from "./vault/github";
@@ -424,6 +426,31 @@ app.get("/api/search", requireAuth, requireVault, async (req, res) => {
     res.json(result);
   } catch (e: any) {
     res.json({ query: "", total: 0, hits: [], truncated: false, error: e.message });
+  }
+});
+
+// ── Ask your vault (real Q&A, not exact-word search) ─────────────────
+app.post("/api/ask", requireAuth, requireVault, async (req, res) => {
+  try {
+    if (!req.groqKey) { res.status(409).json({ error: "Add your AI key in Settings first" }); return; }
+    const question = String(req.body?.question ?? "").trim();
+    if (!question) { res.json({ error: "Ask a question first" }); return; }
+    const answer = await askVault(req.vault!, req.groqKey, req.groqModel || DEFAULT_AI_MODEL, question, req.aiBaseUrl);
+    res.json({ ok: true, answer });
+  } catch (e: any) {
+    res.json({ error: e.message });
+  }
+});
+
+// ── Auto-categorize an expense note (no vault access needed) ─────────
+app.post("/api/expenses/suggest-category", requireAuth, async (req, res) => {
+  try {
+    if (!req.groqKey) { res.json({ category: null }); return; }
+    const note = String(req.body?.note ?? "");
+    const category = await suggestCategory(req.groqKey, req.groqModel || DEFAULT_AI_MODEL, note, req.aiBaseUrl);
+    res.json({ category });
+  } catch (e: any) {
+    res.json({ category: null, error: e.message });
   }
 });
 

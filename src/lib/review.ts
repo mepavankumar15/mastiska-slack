@@ -23,12 +23,23 @@ export async function buildWeeklyReview(
 
   let done = 0, total = 0;
   const unfinished: string[] = [];
+  // Same task text showing up unfinished on 2+ different days this week
+  // is exactly the "keeps getting carried over" pattern worth calling
+  // out by name, rather than burying it in a generic summary.
+  const unfinishedCounts = new Map<string, number>();
   for (const d of days) {
     const ts = parseTasks(get(`Todos/${d}.md`));
     total += ts.length;
     done += ts.filter(t => t.done).length;
-    ts.filter(t => !t.done).forEach(t => unfinished.push(t.text));
+    ts.filter(t => !t.done).forEach(t => {
+      unfinished.push(t.text);
+      const key = t.text.trim().toLowerCase();
+      unfinishedCounts.set(key, (unfinishedCounts.get(key) ?? 0) + 1);
+    });
   }
+  const repeatedUnfinished = [...unfinishedCounts.entries()]
+    .filter(([, count]) => count >= 2)
+    .map(([text, count]) => `"${text}" — unfinished on ${count} of the last 7 days`);
   const gym = days.filter(d => get(`Gym/${d}.md`).trim());
   const notes = days.filter(d => get(`Notes/${d}.md`).trim());
   const noteCount = notes.reduce((n, d) => n + (get(`Notes/${d}.md`).match(/^### /gm)?.length ?? 0), 0);
@@ -57,6 +68,7 @@ export async function buildWeeklyReview(
   const cap = (s: string, n: number) => (s.length > n ? s.slice(0, n) + "…" : s);
   const context = [
     `TASKS: ${done}/${total} done. Unfinished: ${unfinished.join("; ") || "none"}`,
+    `REPEATED UNFINISHED TASKS:\n${repeatedUnfinished.join("\n") || "none"}`,
     `GYM SESSIONS (${gym.length}):\n${gym.map(d => `[${d}] ${cap(get(`Gym/${d}.md`).replace(/^# .*\n/, "").trim(), 500)}`).join("\n")}`,
     `NOTES:\n${cap(notes.map(d => `[${d}] ${get(`Notes/${d}.md`).replace(/^# .*\n/, "").trim()}`).join("\n"), 6000)}`,
     `IDEAS:\n${ideas.join("\n")}`,
@@ -73,7 +85,7 @@ export async function buildWeeklyReview(
       ai = await askAI(
         groqKey,
         groqModel,
-        "You are a thoughtful second-brain coach reviewing the user's week from their own logs. Write: What went well (2-3 bullets), What slipped (1-3 bullets), Themes in my notes and ideas (1-3 bullets), Focus for next week (exactly 3 concrete bullets). Plain text, no markdown headers. Under 220 words. Use ONLY the data given — do not invent events. Address the user as 'you'.",
+        "You are a thoughtful second-brain coach reviewing the user's week from their own logs. Write: What went well (2-3 bullets), What slipped (1-3 bullets), Themes in my notes and ideas (1-3 bullets), Focus for next week (exactly 3 concrete bullets). If REPEATED UNFINISHED TASKS lists anything, add one final section called 'Nudges' with exactly 1-2 short, direct suggestions that name the specific task and ask whether to just do it today or drop it for good — e.g. \"You've carried over 'call dentist' 4 days running — want to just knock it out today, or take it off the list?\". If REPEATED UNFINISHED TASKS says none, omit the Nudges section entirely — do not invent one. Plain text, no markdown headers. Under 250 words. Use ONLY the data given — do not invent events. Address the user as 'you'.",
         context,
         aiBaseUrl
       );

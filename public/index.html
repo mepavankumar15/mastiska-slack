@@ -281,6 +281,22 @@ select option{background:var(--surface2);color:var(--text)}
 .sr-text.done{color:var(--muted-dim);text-decoration:line-through}
 .sr-more{font-size:12px;color:var(--muted-dim);margin-top:12px;text-align:center}
 
+/* Setup guide — a live checklist on Home for new users, shown only
+   until every step is done (or they dismiss it). */
+.setup-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.setup-hd .t{font-size:14.5px;font-weight:700}
+.setup-hd .x{background:none;border:none;color:var(--muted-dim);cursor:pointer;padding:4px;font-size:16px;line-height:1}
+.setup-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.setup-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--surface2);cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;font-family:inherit;color:inherit}
+.setup-row:last-child{border-bottom:none}
+.setup-row:disabled{cursor:default}
+.setup-dot{width:20px;height:20px;border-radius:50%;border:1.6px solid var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.setup-row.done .setup-dot{background:var(--ok);border-color:var(--ok)}
+.setup-row.done .setup-dot svg{width:11px;height:11px;color:#06281a}
+.setup-label{flex:1;font-size:13.5px}
+.setup-row.done .setup-label{color:var(--muted-dim);text-decoration:line-through}
+.setup-arrow{color:var(--muted-dim);flex-shrink:0}
+
 /* Pomodoro timer — five selectable looks, shared across every place
    the timer is shown (see pomoCardHTML()): Digital, Minimal,
    Timer (solid dial), Flip (flip-clock digits), iOS Round. Full
@@ -454,7 +470,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -600,6 +616,7 @@ select option{background:var(--surface2);color:var(--text)}
 
     <!-- Home -->
     <div class="sec on" id="s-home">
+      <div class="surface" id="setup-card" style="display:none;margin-bottom:16px"></div>
       <div class="hero">
         <div class="n mono" id="st-tasks">—</div>
         <div class="l">Tasks done today</div>
@@ -703,7 +720,7 @@ select option{background:var(--surface2);color:var(--text)}
             </div>
           </div>
         </div>
-        <input type="text" id="en" placeholder="Note (optional)" style="margin-top:8px">
+        <input type="text" id="en" placeholder="Note (optional)" style="margin-top:8px" oninput="debouncedSuggestCategory()">
         <div class="rr" style="margin-top:8px">
           <button class="btn p" onclick="addExp()" style="flex:3;margin:0">Add</button>
           <button class="btn g" onclick="undoExp()" style="flex:1;margin:0">Undo</button>
@@ -960,22 +977,47 @@ select option{background:var(--surface2);color:var(--text)}
     <!-- Search -->
     <div class="sec" id="s-search">
       <div class="sh"><button class="bk" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Home</button><h2>Search</h2></div>
-      <div class="rr">
-        <input type="search" id="sq" placeholder="Try: gym, bill, run, report..." onkeydown="if(event.key==='Enter')doSearch()" oninput="if(!this.value.trim()){document.getElementById('sr').innerHTML='';document.getElementById('sq-hint').style.display=''}" style="margin:0">
-        <button class="btn p sm" onclick="doSearch()" style="margin:0">Go</button>
+      <div class="seg full" id="search-mode" style="margin-bottom:16px">
+        <button type="button" class="on" data-m="exact" onclick="setSearchMode('exact')">Exact search</button>
+        <button type="button" data-m="ask" onclick="setSearchMode('ask')">Ask AI</button>
       </div>
-      <div id="sq-hint" style="margin-top:18px">
-        <p style="font-size:12.5px;color:var(--muted);line-height:1.55">This looks for the exact words you type, across every task, note, gym log and expense in your vault — not a question-answering AI. One or two words works best.</p>
-        <div class="land-list-label" style="margin:18px 0 8px">Try one of these</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="chip" onclick="runExampleSearch('gym')">gym</button>
-          <button type="button" class="chip" onclick="runExampleSearch('bill')">bill</button>
-          <button type="button" class="chip" onclick="runExampleSearch('run')">run</button>
-          <button type="button" class="chip" onclick="runExampleSearch('report')">report</button>
+
+      <div id="search-exact">
+        <div class="rr">
+          <input type="search" id="sq" placeholder="Try: gym, bill, run, report..." onkeydown="if(event.key==='Enter')doSearch()" oninput="if(!this.value.trim()){document.getElementById('sr').innerHTML='';document.getElementById('sq-hint').style.display=''}" style="margin:0">
+          <button class="btn p sm" onclick="doSearch()" style="margin:0">Go</button>
         </div>
-        <div style="margin-top:18px"><a href="javascript:void(0)" onclick="go('guide')" style="font-size:12.5px;color:var(--accent-2);font-weight:600">New to Mastiska? Open the full guide →</a></div>
+        <div id="sq-hint" style="margin-top:18px">
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.55">This looks for the exact words you type, across every task, note, gym log and expense in your vault — not a question-answering AI. One or two words works best.</p>
+          <div class="land-list-label" style="margin:18px 0 8px">Try one of these</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="chip" onclick="runExampleSearch('gym')">gym</button>
+            <button type="button" class="chip" onclick="runExampleSearch('bill')">bill</button>
+            <button type="button" class="chip" onclick="runExampleSearch('run')">run</button>
+            <button type="button" class="chip" onclick="runExampleSearch('report')">report</button>
+            <button type="button" class="chip" onclick="runExampleSearch('water')">water</button>
+            <button type="button" class="chip" onclick="runExampleSearch('call')">call</button>
+            <button type="button" class="chip" onclick="runExampleSearch('meeting')">meeting</button>
+            <button type="button" class="chip" onclick="runExampleSearch('project')">project</button>
+            <button type="button" class="chip" onclick="runExampleSearch('gym week')">gym week</button>
+            <button type="button" class="chip" onclick="runExampleSearch('weekly report')">weekly report</button>
+          </div>
+          <div style="margin-top:18px"><a href="javascript:void(0)" onclick="go('guide')" style="font-size:12.5px;color:var(--accent-2);font-weight:600">New to Mastiska? Open the full guide →</a></div>
+        </div>
+        <div id="sr" style="margin-top:18px"></div>
       </div>
-      <div id="sr" style="margin-top:18px"></div>
+
+      <div id="search-ask" style="display:none">
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:14px">Ask a real question in plain language — this reads your vault and has your AI answer it, instead of just matching exact words. Needs an AI key saved in Settings.</p>
+        <textarea id="ask-q" placeholder="e.g. How much did I spend on food last month?" rows="3"></textarea>
+        <button class="btn p" onclick="askVaultUI()" id="ask-btn">Ask</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+          <button type="button" class="chip" onclick="runExampleAsk('How much did I spend on food this month?')">Spending on food?</button>
+          <button type="button" class="chip" onclick="runExampleAsk('How many gym sessions have I logged this week?')">Gym sessions this week?</button>
+          <button type="button" class="chip" onclick="runExampleAsk('What tasks do I keep putting off?')">Tasks I keep putting off?</button>
+        </div>
+        <div id="ask-a" style="margin-top:18px"></div>
+      </div>
     </div>
 
     <!-- Settings -->
@@ -1019,6 +1061,8 @@ select option{background:var(--surface2);color:var(--text)}
         <select id="ai-provider" onchange="onAiProviderChange()">
           <option value="groq">Groq — recommended, fast and has a free tier</option>
           <option value="openai">OpenAI</option>
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="gemini">Gemini (Google)</option>
           <option value="openrouter">OpenRouter</option>
           <option value="custom">Custom (any OpenAI-compatible endpoint)</option>
         </select>
@@ -1242,6 +1286,52 @@ async function loadHome(){
   var rc=document.getElementById('rem-card');
   if(d.nextReminder){rc.style.display='';document.getElementById('rem-txt').innerHTML=`<div class="uprow"><span class="dot"></span><div><span class="time">${esc(d.nextReminder.when)}</span><div class="body">${esc(d.nextReminder.text)}</div></div></div>`;}
   else rc.style.display='none';
+  renderSetupGuide(d);
+}
+
+// ── Setup guide — a live checklist on Home for new users ────────────
+// Shown until every step is done, or the person dismisses it. Each
+// step reflects real state (not a one-time onboarding flag), so it
+// stays accurate even if someone disconnects something later.
+var SETUP_GOTO=['settings','settings','tasks','settings'];
+function setupGo(idx){ if(SETUP_GOTO[idx])go(SETUP_GOTO[idx]); }
+async function renderSetupGuide(homeData){
+  var card=document.getElementById('setup-card');
+  var dismissed=false;
+  try{dismissed=localStorage.getItem('mastiska_setup_dismissed')==='1';}catch(e){}
+  if(dismissed){card.style.display='none';return;}
+  var me=await api('GET','/auth/me');
+  if(!me){card.style.display='none';return;}
+  var pushOn=false;
+  try{
+    if('serviceWorker' in navigator && 'PushManager' in window){
+      var reg=await navigator.serviceWorker.ready;
+      var sub=await reg.pushManager.getSubscription();
+      pushOn=!!sub;
+    }
+  }catch(e){}
+  var steps=[
+    {done:!!me.vaultReady,label:'Connect your vault'},
+    {done:!!me.aiKeySet,label:'Add your AI key'},
+    {done:(homeData.tasks.total||0)>0,label:'Add your first task'},
+    {done:pushOn,label:'Turn on reminder notifications'}
+  ];
+  var doneCount=steps.filter(function(s){return s.done;}).length;
+  if(doneCount===steps.length){card.style.display='none';return;}
+  card.style.display='';
+  card.innerHTML='<div class="setup-hd"><span class="t">Get set up ('+doneCount+'/'+steps.length+')</span><button class="x" onclick="dismissSetupGuide()" aria-label="Dismiss">&times;</button></div>'
+    +'<div class="setup-sub">A few quick things make Mastiska actually useful — tap any step below.</div>'
+    +steps.map(function(s,i){
+      return '<button type="button" class="setup-row'+(s.done?' done':'')+'" '+(s.done?'disabled':'')+' onclick="setupGo('+i+')">'
+        +'<span class="setup-dot">'+(s.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>':'')+'</span>'
+        +'<span class="setup-label">'+esc(s.label)+'</span>'
+        +(s.done?'':'<span class="setup-arrow">\u203a</span>')
+        +'</button>';
+    }).join('');
+}
+function dismissSetupGuide(){
+  try{localStorage.setItem('mastiska_setup_dismissed','1');}catch(e){}
+  document.getElementById('setup-card').style.display='none';
 }
 function greetWord(){
   var h=new Date().getUTCHours()+5.5;h=h>=24?h-24:h;
@@ -1554,21 +1644,39 @@ async function loadExp(period){
   document.getElementById('ebd').innerHTML=cats.map(([cat,amt])=>`<div class="lrow"><span class="dot catdot-${esc(cat)}"></span><span class="body cat">${esc(cat)}</span><span class="amt">₹${Math.round(amt)}</span></div>`).join('')||'<div class="ledger-empty">No expenses yet.</div>';
 }
 function toggleCsel(){document.getElementById('ec-wrap').classList.toggle('on')}
-function pickCat(v,label){
+function pickCat(v,label,auto){
   document.getElementById('ec').value=v;
   document.getElementById('ec-label').textContent=label;
   document.getElementById('ec-dot').className='catdot catdot-'+v;
   document.getElementById('ec-wrap').classList.remove('on');
+  if(!auto)expCatManual=true; // a real tap always wins over any AI suggestion
 }
 document.addEventListener('click',function(e){
   var w=document.getElementById('ec-wrap');
   if(w && w.classList.contains('on') && !w.contains(e.target))w.classList.remove('on');
 });
+// ── Auto-categorize: as you type a note, suggest a category instead of
+// making you pick one every time. Only while you haven't picked one
+// yourself this round — a manual tap always wins, and this only ever
+// suggests, never forces, since you can still change it before Add. ──
+var expCatManual=false,expCatTimer=null;
+var EXP_CAT_LABELS={food:'Food',transport:'Transport',shopping:'Shopping',health:'Health',entertainment:'Entertainment',bills:'Bills',gym:'Gym',other:'Other'};
+function debouncedSuggestCategory(){
+  clearTimeout(expCatTimer);
+  expCatTimer=setTimeout(suggestExpCategory,600);
+}
+async function suggestExpCategory(){
+  if(expCatManual)return;
+  var note=document.getElementById('en').value.trim();
+  if(note.length<3)return;
+  var r=await api('POST','/expenses/suggest-category',{note:note});
+  if(r?.category && !expCatManual)pickCat(r.category,EXP_CAT_LABELS[r.category]||r.category,true);
+}
 async function addExp(){
   var a=parseFloat(document.getElementById('ea').value),c=document.getElementById('ec').value,n=document.getElementById('en').value.trim();
   if(!a||isNaN(a)){toast('Enter amount');return;}
   var r=await api('POST','/expenses',{amount:a,category:c,note:n});
-  if(r?.ok){toast('₹'+a+' logged under '+c);document.getElementById('ea').value='';document.getElementById('en').value='';loadExp('month');}else toast(r?.error||'Failed');
+  if(r?.ok){toast('₹'+a+' logged under '+c);document.getElementById('ea').value='';document.getElementById('en').value='';expCatManual=false;loadExp('month');}else toast(r?.error||'Failed');
 }
 async function undoExp(){
   var r=await api('DELETE','/expenses/last');
@@ -1711,11 +1819,40 @@ function runExampleSearch(term){
   doSearch();
 }
 
+// ── Ask your vault — real Q&A over the same data, via the user's AI key,
+// instead of Search's exact-word matching ──────────────────────────
+function setSearchMode(m){
+  document.querySelectorAll('#search-mode button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
+  document.getElementById('search-exact').style.display=m==='exact'?'':'none';
+  document.getElementById('search-ask').style.display=m==='ask'?'':'none';
+}
+async function askVaultUI(){
+  var q=document.getElementById('ask-q').value.trim();
+  if(!q){toast('Type a question first');return;}
+  var btn=document.getElementById('ask-btn');
+  btn.textContent='Thinking…';btn.disabled=true;
+  document.getElementById('ask-a').innerHTML='<div class="sp">Reading your vault…</div>';
+  var r=await api('POST','/ask',{question:q});
+  btn.textContent='Ask';btn.disabled=false;
+  var el=document.getElementById('ask-a');
+  if(r?.ok)el.innerHTML='<div class="surface" style="white-space:pre-wrap;line-height:1.6;font-size:14px">'+esc(r.answer)+'</div>';
+  else el.innerHTML='<div class="ledger-empty">'+esc(r?.error||'Something went wrong')+'</div>';
+}
+function runExampleAsk(q){
+  document.getElementById('ask-q').value=q;
+  askVaultUI();
+}
+
 // ── Settings ──────────────────────────────────────────────────────
 function fmtDateLong(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+// Claude and Gemini both now have an OpenAI-compatible chat completions
+// endpoint of their own — so they plug into the exact same generic
+// askAI() client as Groq/OpenAI/OpenRouter, no separate code path needed.
 var AI_PRESETS={
   groq:{url:'https://api.groq.com/openai/v1',model:'openai/gpt-oss-120b',hint:'gsk_...'},
   openai:{url:'https://api.openai.com/v1',model:'gpt-4o-mini',hint:'sk-...'},
+  claude:{url:'https://api.anthropic.com/v1',model:'claude-haiku-5-5',hint:'sk-ant-...'},
+  gemini:{url:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-2.5-flash',hint:'AIza...'},
   openrouter:{url:'https://openrouter.ai/api/v1',model:'openai/gpt-oss-120b',hint:'sk-or-...'},
   custom:{url:'',model:'',hint:'Your API key'}
 };
