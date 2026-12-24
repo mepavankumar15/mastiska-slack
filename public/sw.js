@@ -1,6 +1,6 @@
 // Mastiska Service Worker — caches the shell for fast loads, and shows
 // push notifications for reminders even when the app isn't open.
-const CACHE = 'mastiska-v26';
+const CACHE = 'mastiska-v27';
 const SHELL = ['/', '/manifest.json'];
 
 self.addEventListener('install', e => {

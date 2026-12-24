@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mastiska">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/svg+xml" href="public/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@400;500;600&family=Anton&display=swap" rel="stylesheet">
@@ -471,7 +470,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -1356,6 +1355,49 @@ var POMO_STYLES=['digital','minimal','timer','flip','ios'];
 var pomo={mode:'work',secs:25*60,running:false,timer:null,endAt:null,focusMin:25,breakMin:5,uiStyle:'digital'};
 var pomoWakeLock=null;
 var POMO_RING_C=2*Math.PI*52; // circumference of the ring SVG's r=52 circle
+// The timer only lived in memory before — a backgrounded tab that gets
+// reloaded by the OS (or by the service-worker update check below) wiped
+// it back to a fresh 25-minute work session, with no break ever shown.
+// Saving the essentials to localStorage on every real transition (not
+// every tick — endAt is already a fixed timestamp, so nothing but the
+// transition points actually need persisting) means a reload can restore
+// and fast-forward through whatever happened while it was gone.
+function pomoSaveState(){
+  try{
+    localStorage.setItem('mastiska_pomo_state',JSON.stringify({
+      mode:pomo.mode,running:pomo.running,secs:pomo.secs,endAt:pomo.endAt,
+      focusMin:pomo.focusMin,breakMin:pomo.breakMin
+    }));
+  }catch(e){}
+}
+function pomoRestoreState(){
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem('mastiska_pomo_state')||'null');}catch(e){}
+  if(!saved)return;
+  pomo.focusMin=saved.focusMin||pomo.focusMin;
+  pomo.breakMin=saved.breakMin||pomo.breakMin;
+  if(!saved.running||!saved.endAt){
+    pomo.mode=saved.mode||pomo.mode;
+    pomo.secs=typeof saved.secs==='number'?saved.secs:pomo.secs;
+    pomo.running=false;pomo.endAt=null;
+    return;
+  }
+  // Was running when last saved — replay every mode switch that should
+  // have happened since then, so a long gap (phone locked through an
+  // entire work+break cycle, or several) lands on the right mode instead
+  // of just clamping to zero once.
+  var mode=saved.mode,endAt=saved.endAt,guard=0;
+  while(endAt<=Date.now()&&guard<2000){
+    mode=mode==='work'?'break':'work';
+    endAt+=(mode==='work'?pomo.focusMin:pomo.breakMin)*60*1000;
+    guard++;
+  }
+  pomo.mode=mode;pomo.endAt=endAt;pomo.running=true;
+  pomo.secs=Math.max(0,Math.round((endAt-Date.now())/1000));
+  if(pomo.timer)clearInterval(pomo.timer);
+  pomo.timer=setInterval(pomoTick,1000);
+  pomoAcquireWakeLock();
+}
 function pomoFmt(n){var m=Math.floor(n/60),s=n%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 // Every place the timer appears (Home card, Tasks card, full-screen
 // overlay) is built from this same markup, so a style switch or a
@@ -1402,6 +1444,7 @@ function pomoCardHTML(){
     +'<div class="pomo-wake-note">While running, this keeps the screen on and stays accurate even if you switch tabs — it can\'t keep ticking live if you leave the app entirely, but it catches up the moment you come back.</div>';
 }
 function pomoInitCards(){
+  pomoRestoreState();
   var saved='digital';
   try{saved=localStorage.getItem('mastiska_pomo_style')||'digital';}catch(e){}
   pomo.uiStyle=POMO_STYLES.indexOf(saved)!==-1?saved:'digital';
@@ -1478,6 +1521,7 @@ function pomoSwitch(){
   pomo.mode=pomo.mode==='work'?'break':'work';
   pomo.secs=(pomo.mode==='work'?pomo.focusMin:pomo.breakMin)*60;
   if(pomo.running)pomo.endAt=Date.now()+pomo.secs*1000;
+  pomoSaveState();
   pomoRender();
   var msg=pomo.mode==='work'?"Break's over — back to it":'Nice work — take a '+pomo.breakMin+' minute break';
   toast(msg);
@@ -1505,12 +1549,14 @@ function pomoToggle(){
     clearInterval(pomo.timer);
     pomoReleaseWakeLock();
   }
+  pomoSaveState();
   pomoRender();
 }
 function pomoReset(){
   clearInterval(pomo.timer);
   pomoReleaseWakeLock();
   pomo.running=false;pomo.mode='work';pomo.secs=pomo.focusMin*60;pomo.endAt=null;
+  pomoSaveState();
   pomoRender();
 }
 function pomoSetDurations(){
@@ -1521,6 +1567,7 @@ function pomoSetDurations(){
   pomo.focusMin=f;pomo.breakMin=b;
   if(!pomo.running){pomo.secs=(pomo.mode==='work'?f:b)*60;}
   else{pomo.secs=(pomo.mode==='work'?f:b)*60;pomo.endAt=Date.now()+pomo.secs*1000;}
+  pomoSaveState();
   pomoRender();
 }
 function pomoOpenFullscreen(){
