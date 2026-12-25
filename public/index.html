@@ -1078,6 +1078,7 @@ select option{background:var(--surface2);color:var(--text)}
         <input type="password" id="set-groq-key" placeholder="Paste your key">
         <button class="btn p" onclick="updateAiKey()">Save AI settings</button>
       </div>
+      <div class="surface" id="admin-card" style="display:none;margin-top:16px"></div>
       <div class="r2" style="margin-top:16px;grid-template-columns:1fr 1fr">
         <button class="btn g" onclick="go('guide')" style="margin:0">Open guide</button>
         <button class="btn d" onclick="logout()" style="margin:0">Sign out</button>
@@ -1965,7 +1966,28 @@ async function loadSettings(){
   document.getElementById('set-groq-key').placeholder=AI_PRESETS[provider].hint;
   renderVaultActions(me);
   renderPlanCard(me);
+  renderAdminCard(me);
   refreshPushStatus();
+}
+function renderAdminCard(me){
+  var card=document.getElementById('admin-card');
+  if(!me.isAdmin){card.style.display='none';return;}
+  card.style.display='';
+  card.innerHTML=
+    '<span class="flabel" style="margin:0">Admin — comp a plan</span>'
+    +'<div style="font-size:12px;color:var(--muted);margin:6px 0 12px">Grants or revokes Mastiska Plus for any account, no payment involved.</div>'
+    +'<input type="text" id="admin-email" placeholder="person@example.com" style="margin-bottom:10px">'
+    +'<div class="r2" style="grid-template-columns:1fr 1fr">'
+    +'<button class="btn p" onclick="adminGrant(\'plus\')" style="margin:0">Grant Plus</button>'
+    +'<button class="btn g" onclick="adminGrant(\'free\')" style="margin:0">Set Free</button>'
+    +'</div>';
+}
+async function adminGrant(plan){
+  var email=document.getElementById('admin-email').value.trim();
+  if(!email){toast('Enter an email first');return;}
+  var r=await api('POST','/billing/admin/grant',{email:email,plan:plan});
+  if(r?.ok)toast(r.email+' is now '+(r.plan==='plus'?'Plus':'Free'));
+  else toast(r?.error||'Failed');
 }
 function renderPlanCard(me){
   var card=document.getElementById('plan-card');

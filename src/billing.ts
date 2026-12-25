@@ -4,7 +4,7 @@
 // and later flips `users.plan` based on a signed webhook from Dodo.
 import { Router, Request, Response } from "express";
 import { pool } from "./db";
-import { requireAuth } from "./auth";
+import { requireAuth, isAdmin } from "./auth";
 import { dodo, createCheckoutSession, PlanInterval } from "./lib/dodo";
 
 export const billingRouter = Router();
@@ -31,6 +31,24 @@ billingRouter.post("/checkout", requireAuth, async (req, res) => {
     console.error("Dodo checkout session failed:", e?.message || e);
     res.status(500).json({ error: "Could not start checkout. Try again in a moment." });
   }
+});
+
+// Manual plan override for the app owner — comps a Plus plan (or revokes
+// one) without going through Dodo at all. Gated by ADMIN_EMAILS, not a
+// real roles system; see isAdmin() in auth.ts.
+billingRouter.post("/admin/grant", requireAuth, async (req, res) => {
+  if (!isAdmin(req.user!)) { res.status(403).json({ error: "Not allowed" }); return; }
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const plan = req.body?.plan === "plus" ? "plus" : "free";
+  if (!email) { res.status(400).json({ error: "Enter an email" }); return; }
+  const r = await pool.query(
+    `UPDATE users SET plan = $1, plan_interval = CASE WHEN $1 = 'plus' THEN COALESCE(plan_interval, 'yearly') ELSE NULL END,
+     plan_renews_at = CASE WHEN $1 = 'plus' THEN plan_renews_at ELSE NULL END
+     WHERE email = $2 RETURNING email, plan`,
+    [plan, email]
+  );
+  if (!r.rows[0]) { res.status(404).json({ error: "No account with that email" }); return; }
+  res.json({ ok: true, email: r.rows[0].email, plan: r.rows[0].plan });
 });
 
 // Which plan interval a given Dodo product id corresponds to, so the

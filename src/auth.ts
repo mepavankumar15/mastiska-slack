@@ -30,6 +30,16 @@ declare global {
   }
 }
 
+// A tiny allowlist, not a real roles system — exactly enough to let you
+// (the app's owner) comp a Plus plan to an account without touching SQL.
+// Set ADMIN_EMAILS on Render to a comma-separated list of emails.
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean)
+);
+export function isAdmin(user: Pick<UserRow, "email">): boolean {
+  return ADMIN_EMAILS.has(user.email.toLowerCase());
+}
+
 function signToken(userId: number): string {
   return jwt.sign({ uid: userId }, JWT_SECRET, { expiresIn: "30d" });
 }
@@ -163,6 +173,7 @@ authRouter.get("/me", requireAuth, (req, res) => {
     plan: u.plan,
     planInterval: u.plan_interval,
     planRenewsAt: u.plan_renews_at,
+    isAdmin: isAdmin(u),
   });
 });
 
