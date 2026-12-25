@@ -50,7 +50,16 @@ CREATE TABLE IF NOT EXISTS users (
   ai_base_url     TEXT,            -- NULL = Groq (default). Plain text, not secret.
 
   vault_ready     BOOLEAN NOT NULL DEFAULT false, -- true once first-run bootstrap has created the folder structure
-  onboarded       BOOLEAN NOT NULL DEFAULT false   -- true once the new-user welcome dashboard has been dismissed
+  onboarded       BOOLEAN NOT NULL DEFAULT false,  -- true once the new-user welcome dashboard has been dismissed
+
+  -- Billing (Dodo Payments). plan is the single source of truth the rest
+  -- of the app gates features on — everything else here is just so we
+  -- can act on future webhooks for the same subscription.
+  plan                TEXT NOT NULL DEFAULT 'free', -- 'free' | 'plus'
+  plan_interval       TEXT,            -- 'monthly' | 'yearly' — null while on free
+  plan_renews_at      TIMESTAMPTZ,     -- next renewal/expiry date, for display only
+  dodo_customer_id    TEXT,
+  dodo_subscription_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS oauth_state (
@@ -105,6 +114,11 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS google_refresh_token TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_token_expires_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_folder_id TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_connected_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_interval TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_renews_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_customer_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_subscription_id TEXT;
 `;
 
 export async function migrate(): Promise<void> {
@@ -136,6 +150,11 @@ export type UserRow = {
   ai_base_url: string | null;
   vault_ready: boolean;
   onboarded: boolean;
+  plan: "free" | "plus";
+  plan_interval: "monthly" | "yearly" | null;
+  plan_renews_at: Date | null;
+  dodo_customer_id: string | null;
+  dodo_subscription_id: string | null;
 };
 
 // Allows `npm run migrate` to be run standalone: tsx src/db.ts

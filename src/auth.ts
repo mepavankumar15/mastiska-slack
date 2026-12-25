@@ -160,6 +160,9 @@ authRouter.get("/me", requireAuth, (req, res) => {
     aiModel: u.groq_model,
     vaultReady: u.vault_ready,
     onboarded: u.onboarded,
+    plan: u.plan,
+    planInterval: u.plan_interval,
+    planRenewsAt: u.plan_renews_at,
   });
 });
 

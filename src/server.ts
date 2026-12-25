@@ -29,19 +29,25 @@ import { pushEnabled, vapidPublicKey, sendPushToUser } from "./lib/push";
 import { decrypt, decryptOrNull } from "./lib/crypto";
 import { GithubVaultAdapter } from "./vault/github";
 import { GoogleVaultAdapter } from "./vault/google";
+import { billingRouter } from "./billing";
 import crypto from "crypto";
 
 const qp = (v: any, d = ""): string => (typeof v === "string" ? v : d);
 
 const app = express();
 app.use(compression());
-app.use(express.json());
+// `verify` stashes the exact raw bytes on the request before JSON-parsing
+// them — the Dodo webhook route needs those exact bytes to check the
+// signature (a re-serialized req.body won't byte-match what Dodo signed),
+// while every other route just uses the parsed req.body as normal.
+app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "../public")));
 
 app.use("/api/auth", authRouter);
 app.use("/api/github", githubOAuthRouter);
 app.use("/api/google", googleOAuthRouter);
+app.use("/api/billing", billingRouter);
 
 // ── Tasks ─────────────────────────────────────────────────────────
 app.get("/api/tasks", requireAuth, requireVault, async (req, res) => {
@@ -410,6 +416,7 @@ app.post("/api/links", requireAuth, requireVault, async (req, res) => {
 // ── Weekly review ───────────────────────────────────────────────────
 app.post("/api/review", requireAuth, requireVault, async (req, res) => {
   try {
+    if (req.user!.plan !== "plus") { res.status(402).json({ error: "The AI weekly review is a Mastiska Plus feature", upsell: true }); return; }
     const { text } = await buildWeeklyReview(req.vault!, req.groqKey, req.groqModel || DEFAULT_AI_MODEL, req.aiBaseUrl);
     res.json({ ok: true, text });
   } catch (e: any) {
@@ -418,11 +425,23 @@ app.post("/api/review", requireAuth, requireVault, async (req, res) => {
 });
 
 // ── Search ──────────────────────────────────────────────────────────
+// Free accounts can search, just not back past 30 days — Plus removes
+// that cutoff. Filtering here (after the full search) rather than
+// passing a cutoff into findInVault keeps the search module itself
+// plan-agnostic; this is the one place that enforces the limit.
+const FREE_SEARCH_DAYS = 30;
 app.get("/api/search", requireAuth, requireVault, async (req, res) => {
   try {
     const q = qp(req.query.q).trim();
     if (!q) { res.json({ query: "", total: 0, hits: [], truncated: false }); return; }
     const result = await findInVault(req.vault!, q);
+    if (req.user!.plan !== "plus") {
+      const cutoff = Date.now() - FREE_SEARCH_DAYS * 24 * 3600 * 1000;
+      const kept = result.hits.filter(h => !h.date || new Date(h.date).getTime() >= cutoff);
+      const hiddenOlder = result.hits.length > kept.length;
+      res.json({ ...result, hits: kept, total: kept.length, limitedToDays: hiddenOlder ? FREE_SEARCH_DAYS : null });
+      return;
+    }
     res.json(result);
   } catch (e: any) {
     res.json({ query: "", total: 0, hits: [], truncated: false, error: e.message });
@@ -461,6 +480,7 @@ app.get("/api/push/vapid-public-key", requireAuth, (_req, res) => {
 
 app.post("/api/push/subscribe", requireAuth, async (req, res) => {
   try {
+    if (req.user!.plan !== "plus") { res.status(402).json({ error: "Push notifications are a Mastiska Plus feature", upsell: true }); return; }
     const sub = req.body?.subscription;
     if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) {
       res.status(400).json({ error: "Invalid subscription" });

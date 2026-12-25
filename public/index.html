@@ -305,6 +305,9 @@ select option{background:var(--surface2);color:var(--text)}
 .pomo-style-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:0}
 .pomo-style-seg button{font-size:11.5px;font-weight:600;padding:8px 4px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer}
 .pomo-style-seg button.on{background:var(--accent-2);border-color:var(--accent-2);color:#1a0f00}
+.pomo-style-seg button.locked{position:relative;opacity:.55}
+.pomo-style-seg button.locked::after{content:'Plus';position:absolute;top:-7px;right:-4px;font-size:8.5px;font-weight:700;background:var(--accent);color:#fff;padding:1px 5px;border-radius:999px;letter-spacing:.02em}
+.pomo-expand-btn.locked{opacity:.55}
 .pomo-ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;margin:12px 0 16px}
 .pomo-ring{display:none;width:150px;height:150px}
 .pomo-ring-fg{stroke-dasharray:326.7;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
@@ -1030,6 +1033,7 @@ select option{background:var(--surface2);color:var(--text)}
           <div class="pf-email" id="set-email2">—</div>
         </div>
       </div>
+      <div class="surface" id="plan-card" style="margin-bottom:16px"></div>
       <div class="sect">
         <div class="sect-h"><span class="t">Account</span></div>
         <div class="setrow"><span class="lab">Email</span><span class="val" id="set-email">—</span></div>
@@ -1454,7 +1458,12 @@ function pomoInitCards(){
   });
   pomoRender();
 }
+var POMO_FREE_STYLES=['digital','minimal'];
+function pomoStyleLocked(style){
+  return POMO_FREE_STYLES.indexOf(style)===-1&&(!CURRENT_USER||CURRENT_USER.plan!=='plus');
+}
 function pomoSetStyle(style){
+  if(pomoStyleLocked(style)){toast('That theme is part of Mastiska Plus — see Settings to upgrade');return;}
   pomo.uiStyle=style;
   try{localStorage.setItem('mastiska_pomo_style',style);}catch(e){}
   document.querySelectorAll('.pomo-card').forEach(function(el){
@@ -1500,6 +1509,10 @@ function pomoRender(){
   });
   document.querySelectorAll('.pomo-style-seg button').forEach(function(btn){
     btn.classList.toggle('on',btn.dataset.style===pomo.uiStyle);
+    btn.classList.toggle('locked',pomoStyleLocked(btn.dataset.style));
+  });
+  document.querySelectorAll('.pomo-expand-btn').forEach(function(btn){
+    btn.classList.toggle('locked',!CURRENT_USER||CURRENT_USER.plan!=='plus');
   });
   if(!pomo.running){
     document.querySelectorAll('.pomo-focus-input').forEach(function(el){if(document.activeElement!==el)el.value=pomo.focusMin;});
@@ -1571,6 +1584,7 @@ function pomoSetDurations(){
   pomoRender();
 }
 function pomoOpenFullscreen(){
+  if(!CURRENT_USER||CURRENT_USER.plan!=='plus'){toast('Full screen is part of Mastiska Plus — see Settings to upgrade');return;}
   // The overlay's card doesn't exist in the DOM until first opened (it
   // sits after the <script> tag), so populate and theme it lazily here
   // the same way pomoInitCards() does for the Home/Tasks cards.
@@ -1950,7 +1964,36 @@ async function loadSettings(){
   document.getElementById('ai-model').value=me.aiModel||AI_PRESETS[provider].model;
   document.getElementById('set-groq-key').placeholder=AI_PRESETS[provider].hint;
   renderVaultActions(me);
+  renderPlanCard(me);
   refreshPushStatus();
+}
+function renderPlanCard(me){
+  var card=document.getElementById('plan-card');
+  if(me.plan==='plus'){
+    var renews=me.planRenewsAt?fmtDateLong(me.planRenewsAt):null;
+    card.innerHTML=
+      '<div style="display:flex;align-items:center;justify-content:space-between">'
+      +'<div><div class="flabel" style="margin:0">Mastiska Plus</div>'
+      +'<div style="font-size:12.5px;color:var(--muted);margin-top:4px">'
+      +(me.planInterval==='yearly'?'Billed yearly':'Billed monthly')+(renews?' · renews '+renews:'')
+      +'</div></div>'
+      +'<span style="background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px">ACTIVE</span>'
+      +'</div>';
+    return;
+  }
+  card.innerHTML=
+    '<div class="flabel" style="margin:0">You\'re on the Free plan</div>'
+    +'<div style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5">Mastiska Plus adds push notifications, every Pomodoro theme with fullscreen, the AI weekly review, and unlimited search history.</div>'
+    +'<div class="r2" style="margin-top:14px;grid-template-columns:1fr 1fr">'
+    +'<button class="btn g" onclick="startUpgrade(\'monthly\')" style="margin:0">$4/month</button>'
+    +'<button class="btn p" onclick="startUpgrade(\'yearly\')" style="margin:0">$36/year</button>'
+    +'</div>';
+}
+async function startUpgrade(interval){
+  toast('Taking you to checkout…');
+  var r=await api('POST','/billing/checkout',{interval:interval});
+  if(r?.checkoutUrl)window.location.href=r.checkoutUrl;
+  else toast(r?.error||'Could not start checkout');
 }
 function urlBase64ToUint8Array(base64String){
   var padding='='.repeat((4-base64String.length%4)%4);
@@ -1984,12 +2027,17 @@ async function togglePush(){
     refreshPushStatus();
     return;
   }
+  if(CURRENT_USER&&CURRENT_USER.plan!=='plus'){
+    toast('Push notifications are a Mastiska Plus feature — upgrade below to turn them on');
+    return;
+  }
   var perm=await Notification.requestPermission();
   if(perm!=='granted'){toast('Notifications permission was not granted');refreshPushStatus();return;}
   var keyRes=await api('GET','/push/vapid-public-key');
   if(!keyRes?.enabled||!keyRes?.key){toast('Push isn\'t set up on the server yet');return;}
   var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyRes.key)});
-  await api('POST','/push/subscribe',{subscription:sub});
+  var r=await api('POST','/push/subscribe',{subscription:sub});
+  if(r?.error){await sub.unsubscribe();toast(r.error);refreshPushStatus();return;}
   toast('Notifications enabled');
   refreshPushStatus();
 }
