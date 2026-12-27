@@ -2102,6 +2102,15 @@ function boot(){loadHome();buildMG();}
 (function(){
   var params=new URLSearchParams(window.location.search);
   if(params.get('onboarding')==='pick-repo')history.replaceState(null,'','/');
+  // Dodo redirects back here with ?billing=success&subscription_id=...&
+  // payment_id=...&status=...&email=... in the URL. This is a single-page
+  // app that never does a real navigation afterwards, so without this the
+  // query string just sits in the address bar forever, on every screen,
+  // until the next full page load — which is exactly what was happening.
+  if(params.get('billing')==='success'){
+    history.replaceState(null,'','/');
+    setTimeout(function(){toast('Payment received — welcome to Mastiska Plus!');},800);
+  }
   initBoot();
   if('serviceWorker' in navigator){
     // Browsers only lazily re-check sw.js for changes (sometimes not for
