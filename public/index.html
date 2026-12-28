@@ -477,7 +477,7 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
       <div class="land-hero-visual">
-        <div class="land-shot"><img src="img/image.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
+        <div class="land-shot"><img src="img/hero-preview.png" alt="Mastiska home screen" loading="lazy" width="250" height="423"></div>
         <div class="land-list">
           <div class="land-item"><div><div class="li-t">Tasks, habits &amp; gym</div><div class="li-d">One tap to log, tracked over time</div></div><div class="li-n">01</div></div>
           <div class="land-item"><div><div class="li-t">Money, notes &amp; reminders</div><div class="li-d">Everything scattered across five apps, in one</div></div><div class="li-n">02</div></div>
@@ -2004,7 +2004,8 @@ function renderPlanCard(me){
       +(me.planInterval==='yearly'?'Billed yearly':'Billed monthly')+(renews?' · renews '+renews:'')
       +'</div></div>'
       +'<span style="background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px">ACTIVE</span>'
-      +'</div>';
+      +'</div>'
+      +'<button class="btn g" onclick="openBillingPortal()" style="margin-top:14px">Manage subscription</button>';
     return;
   }
   card.innerHTML=
@@ -2020,6 +2021,12 @@ async function startUpgrade(interval){
   var r=await api('POST','/billing/checkout',{interval:interval});
   if(r?.checkoutUrl)window.location.href=r.checkoutUrl;
   else toast(r?.error||'Could not start checkout');
+}
+async function openBillingPortal(){
+  toast('Opening your subscription…');
+  var r=await api('POST','/billing/portal');
+  if(r?.portalUrl)window.location.href=r.portalUrl;
+  else toast(r?.error||'Could not open the subscription portal');
 }
 function urlBase64ToUint8Array(base64String){
   var padding='='.repeat((4-base64String.length%4)%4);

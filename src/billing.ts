@@ -5,7 +5,7 @@
 import { Router, Request, Response } from "express";
 import { pool } from "./db";
 import { requireAuth, isAdmin } from "./auth";
-import { dodo, createCheckoutSession, PlanInterval } from "./lib/dodo";
+import { dodo, createCheckoutSession, createPortalSession, PlanInterval } from "./lib/dodo";
 
 export const billingRouter = Router();
 
@@ -30,6 +30,18 @@ billingRouter.post("/checkout", requireAuth, async (req, res) => {
   } catch (e: any) {
     console.error("Dodo checkout session failed:", e?.message || e);
     res.status(500).json({ error: "Could not start checkout. Try again in a moment." });
+  }
+});
+
+billingRouter.post("/portal", requireAuth, async (req, res) => {
+  try {
+    const customerId = req.user!.dodo_customer_id;
+    if (!customerId) { res.status(404).json({ error: "No subscription on file yet" }); return; }
+    const url = await createPortalSession(customerId, appUrlFrom(req) + "/?section=settings");
+    res.json({ ok: true, portalUrl: url });
+  } catch (e: any) {
+    console.error("Dodo portal session failed:", e?.message || e);
+    res.status(500).json({ error: "Could not open the subscription portal. Try again in a moment." });
   }
 });
 

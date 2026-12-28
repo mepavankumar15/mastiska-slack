@@ -42,3 +42,11 @@ export async function createCheckoutSession(
   } as any);
   return (session as any).checkout_url;
 }
+
+// A link into Dodo's own hosted customer portal, where a Plus subscriber
+// can update their card, see invoices, or cancel — all without us having
+// to build or maintain any of that ourselves.
+export async function createPortalSession(customerId: string, returnUrl: string): Promise<string> {
+  const session = await dodo.customers.customerPortal.create(customerId, { return_url: returnUrl });
+  return session.link;
+}
