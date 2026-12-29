@@ -158,6 +158,63 @@ select option{background:var(--surface2);color:var(--text)}
 .hh span{width:28px;text-align:center;font-size:10.5px;color:var(--muted-dim)}
 .hh span:first-child{width:90px;text-align:left}
 
+/* Habit contribution graph — GitHub-style grid, our orange in place of green */
+.heatmap-wrap{overflow-x:auto;padding-bottom:6px}
+.heatmap-inner{display:inline-flex;flex-direction:column;gap:4px;min-width:100%}
+.heatmap-months{display:grid;grid-auto-flow:column;grid-auto-columns:13px;gap:3px;font-size:10px;color:var(--muted-dim);margin-left:0;height:14px}
+.heatmap-months span{white-space:nowrap}
+.heatmap-grid{display:grid;grid-auto-flow:column;grid-auto-columns:13px;grid-template-rows:repeat(7,13px);gap:3px}
+.heatmap-cell{width:13px;height:13px;border-radius:3px;background:var(--surface2);border:1px solid var(--border)}
+.heatmap-cell[data-level="1"]{background:rgba(255,138,61,.22);border-color:rgba(255,138,61,.22)}
+.heatmap-cell[data-level="2"]{background:rgba(255,138,61,.45);border-color:rgba(255,138,61,.45)}
+.heatmap-cell[data-level="3"]{background:var(--accent);border-color:var(--accent)}
+.heatmap-cell[data-level="4"]{background:var(--accent-2);border-color:var(--accent-2)}
+.heatmap-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.heatmap-legend{display:flex;align-items:center;gap:3px}
+
+/* Weekly / monthly task views — Tweek-style day columns */
+.wk-head{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 14px}
+.wk-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.wk-nav:active{opacity:.7}
+.wk-label{background:none;border:none;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;min-width:150px;text-align:center}
+.wk-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;margin:0 -20px;padding-left:20px;padding-right:20px}
+.wk-col{flex:0 0 76%;max-width:280px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px;display:flex;flex-direction:column}
+.wk-col.today{border-color:var(--accent)}
+.wk-col.someday{background:var(--surface2)}
+.wk-col-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.wk-col-h .dname{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.wk-col.today .wk-col-h .dname{color:var(--accent)}
+.wk-col-h .dnum{font-size:13px;color:var(--muted-dim)}
+.wk-chips{display:flex;flex-direction:column;gap:7px;min-height:8px}
+.wk-chip{display:flex;align-items:center;gap:8px;background:var(--chip-bg,rgba(255,138,61,.14));border-radius:10px;padding:8px 9px;font-size:13px}
+.wk-chip.done{opacity:.5}
+.wk-chip.done .wk-chip-text{text-decoration:line-through}
+.wk-chip-check{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--muted);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wk-chip.done .wk-chip-check{background:var(--accent);border-color:var(--accent)}
+.wk-chip-text{flex:1;cursor:default;word-break:break-word}
+.wk-chip-ico{width:20px;height:20px;border:none;background:none;color:var(--muted);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;opacity:.7}
+.wk-chip-ico:active{opacity:1}
+.wk-add{display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--muted);font-size:12.5px;background:none;border:1px dashed var(--border-strong);border-radius:8px;padding:7px 9px;cursor:pointer;width:100%;text-align:left}
+.wk-add-input{display:none;margin-top:10px}
+.wk-add-input.on{display:block}
+.wk-add-input input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text)}
+.wk-move-menu{position:fixed;background:var(--surface2);border:1px solid var(--border-strong);border-radius:var(--r-sm);box-shadow:0 14px 34px rgba(0,0,0,.55);z-index:80;overflow:hidden;min-width:140px;display:none}
+.wk-move-menu.on{display:block}
+.wk-move-opt{padding:10px 14px;font-size:13px;cursor:pointer}
+.wk-move-opt:hover,.wk-move-opt:active{background:var(--surface3)}
+
+.mo-dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;color:var(--muted-dim);margin-bottom:6px}
+.mo-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mo-cell{aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px;display:flex;flex-direction:column;cursor:pointer;overflow:hidden;min-height:58px}
+.mo-cell.today{border-color:var(--accent)}
+.mo-cell.other{opacity:.35}
+.mo-cell.sel{background:var(--accent-soft);border-color:var(--accent)}
+.mo-cell .dn{font-size:11px;color:var(--muted);flex-shrink:0}
+.mo-cell.today .dn{color:var(--accent);font-weight:700}
+.mo-cell .tt{font-size:9.5px;color:var(--muted-dim);line-height:1.35;margin-top:2px;overflow:hidden}
+.mo-dot-row{display:flex;gap:2px;margin-top:auto;flex-wrap:wrap}
+.mo-dot{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+
 .cr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .cl{width:85px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;text-transform:capitalize}
 .cbw{flex:1;height:8px;background:var(--surface3);border-radius:4px;overflow:hidden}
@@ -649,22 +706,28 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="sec" id="s-tasks">
       <div class="sh">
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 12.3l2.3 2.3 4.7-5"/></svg>Tasks</h2>
-        <div class="seg"><button class="on" id="td-today" onclick="setDay(false)">Today</button><button id="td-tmrw" onclick="setDay(true)">Tomorrow</button></div>
+        <button class="a" onclick="go('month')">Month view</button>
       </div>
       <div class="surface pomo-card" style="margin-bottom:16px"></div>
-      <div class="sect">
-        <div class="sect-h"><span class="t mono" id="td-lbl">Today</span></div>
-        <div class="ledger" id="tl"><div class="sp">Loading…</div></div>
+      <div class="wk-head">
+        <button class="wk-nav" onclick="shiftWeek(-1)" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="wk-label mono" id="wk-range" onclick="jumpToToday()">This week</button>
+        <button class="wk-nav" onclick="shiftWeek(1)" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
-      <div class="surface">
-        <span class="flabel">Add tasks</span>
-        <textarea id="nt" placeholder="One per line or semicolon-separated" rows="3"></textarea>
-        <div class="r2">
-          <button class="btn g" onclick="addTasks(false)" style="margin:0">Add to tomorrow</button>
-          <button class="btn p" onclick="addTasks(true)" style="margin:0">Add to today</button>
-        </div>
-        <button class="btn g" onclick="carryTasks()" style="margin-top:8px">Carry over unfinished</button>
+      <div class="wk-grid" id="wk-grid"><div class="sp">Loading…</div></div>
+    </div>
+
+    <!-- Monthly calendar -->
+    <div class="sec" id="s-month">
+      <div class="sh"><button class="bk" onclick="go('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tasks</button><h2>Month</h2></div>
+      <div class="wk-head">
+        <button class="wk-nav" onclick="shiftMonth(-1)" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="wk-label mono" id="mo-label" onclick="jumpToThisMonth()">Month</button>
+        <button class="wk-nav" onclick="shiftMonth(1)" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
+      <div class="mo-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="mo-grid" id="mo-grid"><div class="sp">Loading…</div></div>
+      <div class="surface" id="mo-day-panel" style="display:none;margin-top:16px"></div>
     </div>
 
     <!-- Gym -->
@@ -923,6 +986,10 @@ select option{background:var(--surface2);color:var(--text)}
         <div class="sect-h"><span class="t">This week</span></div>
         <div class="hg" id="hgrid"><div class="sp">Loading…</div></div>
       </div>
+      <div class="sect" style="margin-top:24px">
+        <div class="sect-h"><span class="t">Activity</span></div>
+        <div class="heatmap-wrap" id="habit-heatmap"><div class="sp">Loading…</div></div>
+      </div>
     </div>
 
     <!-- Reminders -->
@@ -1161,7 +1228,7 @@ function toast(msg,d){
 }
 
 var MUSCLES={chest:'Chest & Triceps',back:'Back & Biceps',legs:'Legs',fullbody:'Full Body',shoulders:'Shoulders',arms:'Arms',core:'Core',cardio:'Cardio'};
-var selMuscle='', showTomorrow=false;
+var selMuscle='';
 
 // ── Screens ───────────────────────────────────────────────────────
 function showScreen(id){
@@ -1264,13 +1331,14 @@ function go(id){
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
   var el=document.getElementById('s-'+id);
   if(el){el.classList.add('on');el.scrollTop=0;}
-  var navMap={home:'home',tasks:'tasks',gym:'gym',money:'money',more:'more',notes:'more',habits:'more',reminders:'more',ideas:'more',links:'more',review:'more',search:'more',settings:'more',guide:'more'};
+  var navMap={home:'home',tasks:'tasks',month:'tasks',gym:'gym',money:'money',more:'more',notes:'more',habits:'more',reminders:'more',ideas:'more',links:'more',review:'more',search:'more',settings:'more',guide:'more'};
   document.querySelectorAll('.nb').forEach(b=>{
     var isExt=b.classList.contains('nb-ext');
     b.classList.toggle('on',isExt?b.dataset.s===id:b.dataset.s===(navMap[id]||id));
   });
   if(id==='home')loadHome();
-  else if(id==='tasks')loadTasks();
+  else if(id==='tasks')loadWeekGrid();
+  else if(id==='month')loadMonthGrid();
   else if(id==='gym'){buildMG();loadGym();}
   else if(id==='money')loadExp('month');
   else if(id==='notes')loadNotes();
@@ -1622,32 +1690,153 @@ document.addEventListener('visibilitychange',function(){
 });
 pomoInitCards();
 
-async function loadTasks(){
+// ── Tasks: weekly grid (Tweek-style day columns + a Someday backlog) ──
+var WK_DOW=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+var weekStart=mondayOf(istToday());
+var weekDays=[]; // the 7 dates currently on screen, filled by loadWeekGrid()
+var wkPending=null; // {date,index} for the task the move-menu is open on
+function istToday(){ return new Date(Date.now()+5.5*3600000).toISOString().slice(0,10); }
+function mondayOf(dateStr){
+  var d=new Date(dateStr+'T00:00:00Z');
+  var dow=(d.getUTCDay()+6)%7; // 0=Mon
+  d.setUTCDate(d.getUTCDate()-dow);
+  return d.toISOString().slice(0,10);
+}
+function addDaysStr(dateStr,n){
+  var d=new Date(dateStr+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function shiftWeek(delta){ weekStart=addDaysStr(weekStart,delta*7); loadWeekGrid(); }
+function jumpToToday(){ weekStart=mondayOf(istToday()); loadWeekGrid(); }
+async function loadWeekGrid(){
   pomoRender();
-  var date=showTomorrow?od(1):od(0);
-  document.getElementById('td-lbl').textContent=fmtDate(date);
-  var d=await api('GET','/tasks?date='+date);if(!d)return;
-  var el=document.getElementById('tl');
-  if(!d.tasks.length){el.innerHTML='<div class="ledger-empty">No tasks yet.</div>';return;}
-  el.innerHTML=d.tasks.map((t,i)=>`<div class="lrow ${t.done?'done':''}"><span class="idx mono">${i+1}</span><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i+1},this.checked)" id="tk${i}"><label class="body" for="tk${i}">${esc(t.text)}</label></div>`).join('');
+  var d=await api('GET','/tasks/week?start='+weekStart);
+  if(!d)return;
+  weekDays=d.dates||[];
+  var today=istToday();
+  var first=weekDays[0],last=weekDays[6];
+  document.getElementById('wk-range').textContent=weekStart===mondayOf(today)?'This week':fmtDateShort(first)+' – '+fmtDateShort(last);
+  var cols=weekDays.map(function(date,i){
+    var tasks=(d.days&&d.days[i])||[];
+    var dnum=parseInt(date.slice(8),10);
+    return '<div class="wk-col'+(date===today?' today':'')+'" data-date="'+date+'">'
+      +'<div class="wk-col-h"><span class="dname">'+WK_DOW[i]+'</span><span class="dnum mono">'+dnum+'</span></div>'
+      +'<div class="wk-chips">'+(tasks.length?tasks.map(function(t,ti){return wkChipHtml(date,ti+1,t);}).join(''):'')+'</div>'
+      +wkAddHtml(date)
+      +'</div>';
+  }).join('');
+  var somedayTasks=d.someday||[];
+  cols+='<div class="wk-col someday" data-date="someday">'
+    +'<div class="wk-col-h"><span class="dname">Someday</span></div>'
+    +'<div class="wk-chips">'+(somedayTasks.length?somedayTasks.map(function(t,ti){return wkChipHtml('someday',ti+1,t);}).join(''):'')+'</div>'
+    +wkAddHtml('someday')
+    +'</div>';
+  document.getElementById('wk-grid').innerHTML=cols;
 }
-function setDay(tomorrow){
-  showTomorrow=tomorrow;
-  document.getElementById('td-today').classList.toggle('on',!tomorrow);
-  document.getElementById('td-tmrw').classList.toggle('on',tomorrow);
-  loadTasks();
+function wkChipHtml(date,index,t){
+  return '<div class="wk-chip'+(t.done?' done':'')+'">'
+    +'<div class="wk-chip-check" onclick="wkToggle(\''+date+'\','+index+','+(!t.done)+')"></div>'
+    +'<span class="wk-chip-text">'+esc(t.text)+'</span>'
+    +'<button class="wk-chip-ico" onclick="wkOpenMove(event,\''+date+'\','+index+')" aria-label="Move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>'
+    +'<button class="wk-chip-ico" onclick="wkDelete(\''+date+'\','+index+')" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>'
+    +'</div>';
 }
-async function toggleTask(n,checked){if(!showTomorrow){await api('POST','/tasks/done',{which:[n],undo:!checked});loadTasks();}}
-async function addTasks(today){
-  var raw=document.getElementById('nt').value.trim();if(!raw)return;
-  var items=raw.split(/\n|;/).map(s=>s.trim()).filter(Boolean);
-  var r=await api('POST','/tasks',{items,forToday:today});
-  if(r?.ok){toast('Tasks added');document.getElementById('nt').value='';loadTasks();}else toast(r?.error||'Failed');
+function wkAddHtml(date){
+  var id=date.replace(/[^a-z0-9]/gi,'');
+  return '<button type="button" class="wk-add" onclick="wkShowAdd(\''+date+'\')">+ Add task</button>'
+    +'<div class="wk-add-input" id="wkai-'+id+'"><input type="text" placeholder="New task" onkeydown="if(event.key===\'Enter\')wkAddTask(\''+date+'\',this)"></div>';
 }
-async function carryTasks(){
-  var r=await api('POST','/tasks/carry');
-  if(r?.ok)toast('Moved '+r.moved+' task'+(r.moved===1?'':'s')+' to tomorrow');
-  else toast(r?.error||'Nothing to carry');
+function wkShowAdd(date){
+  var id=date.replace(/[^a-z0-9]/gi,'');
+  var box=document.getElementById('wkai-'+id);
+  box.classList.add('on');
+  box.querySelector('input').focus();
+}
+async function wkAddTask(date,input){
+  var text=input.value.trim();if(!text)return;
+  var r=await api('POST','/tasks',{items:[text],date:date});
+  if(r?.ok){input.value='';loadWeekGrid();}else toast(r?.error||'Failed');
+}
+async function wkToggle(date,index,checked){
+  await api('POST','/tasks/done',{which:[index],undo:!checked,date:date});
+  loadWeekGrid();
+  if(typeof loadMonthGrid==='function'&&document.getElementById('s-month').classList.contains('on'))loadMonthGrid();
+}
+async function wkDelete(date,index){
+  var r=await api('POST','/tasks/delete',{date:date,index:index});
+  if(r?.ok)loadWeekGrid();else toast(r?.error||'Could not delete');
+}
+function wkOpenMove(ev,date,index){
+  ev.stopPropagation();
+  wkPending={date:date,index:index};
+  var menu=document.getElementById('wk-move-menu');
+  var opts=weekDays.map(function(d,i){return '<div class="wk-move-opt" onclick="wkMoveTo(\''+d+'\')">'+WK_DOW[i]+' '+parseInt(d.slice(8),10)+'</div>';}).join('')
+    +'<div class="wk-move-opt" onclick="wkMoveTo(\'someday\')">Someday</div>';
+  menu.innerHTML=opts;
+  var r=ev.target.closest('button').getBoundingClientRect();
+  menu.style.top=(r.bottom+6)+'px';
+  menu.style.left=Math.min(r.left,window.innerWidth-160)+'px';
+  menu.classList.add('on');
+}
+async function wkMoveTo(toDate){
+  document.getElementById('wk-move-menu').classList.remove('on');
+  if(!wkPending)return;
+  var r=await api('POST','/tasks/move',{fromDate:wkPending.date,index:wkPending.index,toDate:toDate});
+  wkPending=null;
+  if(r?.ok)loadWeekGrid();else toast(r?.error||'Could not move');
+}
+document.addEventListener('click',function(e){
+  var menu=document.getElementById('wk-move-menu');
+  if(menu&&menu.classList.contains('on')&&!menu.contains(e.target))menu.classList.remove('on');
+});
+
+// ── Tasks: monthly calendar (free — tasks only for now) ────────────
+var monthYm=istToday().slice(0,7);
+function shiftMonth(delta){
+  var d=new Date(monthYm+'-01T00:00:00Z');
+  d.setUTCMonth(d.getUTCMonth()+delta);
+  monthYm=d.toISOString().slice(0,7);
+  loadMonthGrid();
+}
+function jumpToThisMonth(){ monthYm=istToday().slice(0,7); loadMonthGrid(); }
+var MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+async function loadMonthGrid(){
+  document.getElementById('mo-day-panel').style.display='none';
+  var d=await api('GET','/tasks/month?month='+monthYm);
+  if(!d)return;
+  var y=parseInt(monthYm.slice(0,4),10),m=parseInt(monthYm.slice(5,7),10);
+  document.getElementById('mo-label').textContent=MONTH_NAMES[m-1]+' '+y;
+  var firstDow=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7; // 0=Mon
+  var today=istToday();
+  var cells='';
+  for(var i=0;i<firstDow;i++)cells+='<div class="mo-cell other"></div>';
+  (d.days||[]).forEach(function(day){
+    var dn=parseInt(day.date.slice(8),10);
+    var preview=day.tasks.slice(0,2).map(function(t){return '<div class="tt">'+esc(t.text)+'</div>';}).join('');
+    cells+='<div class="mo-cell'+(day.date===today?' today':'')+'" data-date="'+day.date+'" onclick="moSelectDay(\''+day.date+'\')">'
+      +'<span class="dn">'+dn+'</span>'+preview
+      +(day.tasks.length>2?'<div class="mo-dot-row">'+day.tasks.slice(2,6).map(function(){return '<span class="mo-dot"></span>';}).join('')+'</div>':'')
+      +'</div>';
+  });
+  document.getElementById('mo-grid').innerHTML=cells;
+  window._moDays=d.days||[];
+}
+function moSelectDay(date){
+  document.querySelectorAll('.mo-cell').forEach(function(c){c.classList.toggle('sel',c.dataset.date===date);});
+  var day=(window._moDays||[]).find(function(x){return x.date===date;});
+  var panel=document.getElementById('mo-day-panel');
+  panel.style.display='';
+  var label=new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+  var tasks=day?day.tasks:[];
+  panel.innerHTML='<span class="flabel">'+label+'</span>'
+    +(tasks.length?'<div class="ledger">'+tasks.map(function(t,i){return '<div class="lrow'+(t.done?' done':'')+'"><input type="checkbox" '+(t.done?'checked':'')+' onchange="moToggle(\''+date+'\','+(i+1)+',this.checked)"><label class="body">'+esc(t.text)+'</label></div>';}).join('')+'</div>'
+      :'<div class="ledger-empty">No tasks that day.</div>');
+}
+async function moToggle(date,index,checked){
+  await api('POST','/tasks/done',{which:[index],undo:!checked,date:date});
+  await loadMonthGrid();
+  moSelectDay(date);
 }
 
 // ── Gym ───────────────────────────────────────────────────────────
@@ -1773,10 +1962,58 @@ async function summarizeNotes(){
 async function loadHabits(){
   var d=await api('GET','/habits');
   var el=document.getElementById('hgrid');
-  if(!d?.grid?.length){el.innerHTML='<div class="emp">No habits tracked yet.</div>';return;}
-  var days=d.days.map(dt=>dt.slice(8));
-  el.innerHTML=`<div class="hh"><span>Habit</span>${days.map(d=>`<span>${d}</span>`).join('')}</div>`+
-    d.grid.map(row=>`<div class="hr"><div class="hn">${esc(row.name)}</div>${row.days.map(day=>`<div class="hd ${day.logged?'ok':''}">${day.logged?'✓':''}</div>`).join('')}</div>`).join('');
+  if(!d?.grid?.length){el.innerHTML='<div class="emp">No habits tracked yet.</div>';}
+  else{
+    var days=d.days.map(dt=>dt.slice(8));
+    el.innerHTML=`<div class="hh"><span>Habit</span>${days.map(d=>`<span>${d}</span>`).join('')}</div>`+
+      d.grid.map(row=>`<div class="hr"><div class="hn">${esc(row.name)}</div>${row.days.map(day=>`<div class="hd ${day.logged?'ok':''}">${day.logged?'✓':''}</div>`).join('')}</div>`).join('');
+  }
+  loadHabitHeatmap();
+}
+var HEATMAP_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function heatmapLevel(count){
+  if(count<=0)return 0;
+  if(count===1)return 1;
+  if(count===2)return 2;
+  if(count===3)return 3;
+  return 4;
+}
+async function loadHabitHeatmap(){
+  var el=document.getElementById('habit-heatmap');
+  var d=await api('GET','/habits/heatmap');
+  if(!d?.days?.length){el.innerHTML='<div class="emp">No activity yet — log a habit to start filling this in.</div>';return;}
+  var days=d.days;
+  var weeks=[];
+  for(var i=0;i<days.length;i+=7)weeks.push(days.slice(i,i+7));
+  var monthLabels=[];
+  var lastMonth=null;
+  weeks.forEach(function(week,wi){
+    var m=week[0].date.slice(0,7);
+    var mi=parseInt(week[0].date.slice(5,7),10)-1;
+    if(m!==lastMonth){monthLabels.push({label:HEATMAP_MONTHS[mi],col:wi+1});lastMonth=m;}
+  });
+  var cellsHtml=weeks.map(function(week,wi){
+    return week.map(function(day,di){
+      var level=heatmapLevel(day.count);
+      var label=new Date(day.date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+      var title=day.count===0?(label+' — no habits logged'):(label+' — '+day.count+' habit'+(day.count===1?'':'s')+' logged');
+      return '<div class="heatmap-cell" data-level="'+level+'" style="grid-column:'+(wi+1)+';grid-row:'+(di+1)+'" title="'+title+'"></div>';
+    }).join('');
+  }).join('');
+  var monthsHtml=monthLabels.map(function(m){return '<span style="grid-column:'+m.col+'">'+m.label+'</span>';}).join('');
+  el.innerHTML='<div class="heatmap-inner">'
+    +'<div class="heatmap-months">'+monthsHtml+'</div>'
+    +'<div class="heatmap-grid">'+cellsHtml+'</div>'
+    +'<div class="heatmap-foot"><span>Last 12 months</span>'
+    +'<span class="heatmap-legend">Less'
+    +'<div class="heatmap-cell" data-level="0" style="margin-left:4px"></div>'
+    +'<div class="heatmap-cell" data-level="1"></div>'
+    +'<div class="heatmap-cell" data-level="2"></div>'
+    +'<div class="heatmap-cell" data-level="3"></div>'
+    +'<div class="heatmap-cell" data-level="4"></div>More</span></div>'
+    +'</div>';
+  // Scroll to the right edge so "today" is in view by default, same as GitHub's own graph.
+  el.scrollLeft=el.scrollWidth;
 }
 async function logHabit(){
   var n=document.getElementById('hn').value.trim(),v=document.getElementById('hv').value.trim()||'✓';
@@ -2106,6 +2343,7 @@ async function useVault(provider){
 // ── Utils ─────────────────────────────────────────────────────────
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmtDate(d){if(!d)return'';return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'});}
+function fmtDateShort(d){if(!d)return'';return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
 function od(n){return new Date(Date.now()+5.5*3600000+n*86400000).toISOString().slice(0,10);}
 function boot(){loadHome();buildMG();}
 
@@ -2147,6 +2385,9 @@ function boot(){loadHome();buildMG();}
      the exact same pomoCardHTML() + style-X class as every other
      card, so full screen shows whatever theme is currently active,
      just scaled up — not a fixed separate look. -->
+<!-- Floating "move task" popover, reused for whichever chip was last tapped
+     in the weekly grid — one shared element rather than one per chip. -->
+<div class="wk-move-menu" id="wk-move-menu"></div>
 <div class="pomo-fs-overlay" id="pomo-fs">
   <button type="button" class="pomo-fs-close" onclick="pomoCloseFullscreen()" aria-label="Close full screen">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>

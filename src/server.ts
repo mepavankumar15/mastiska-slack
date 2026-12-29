@@ -14,7 +14,7 @@ import { authRouter, requireAuth, requireVault } from "./auth";
 import { githubOAuthRouter } from "./github-oauth";
 import { googleOAuthRouter } from "./google-oauth";
 import { istDate, istTime } from "./lib/dates";
-import { loadTasks, markDone } from "./lib/tasks";
+import { loadTasks, markDone, addTasks, deleteTask, moveTask } from "./lib/tasks";
 import { askAI, DEFAULT_AI_MODEL } from "./lib/ai";
 import { MUSCLE_GROUPS, formatExercise, parseGymDay } from "./lib/gym";
 import { parseExpenses } from "./lib/expenses";
@@ -62,14 +62,13 @@ app.get("/api/tasks", requireAuth, requireVault, async (req, res) => {
 
 app.post("/api/tasks", requireAuth, requireVault, async (req, res) => {
   try {
-    const { items, forToday } = req.body ?? {};
+    const { items, forToday, date: explicitDate } = req.body ?? {};
     if (!Array.isArray(items) || !items.length) { res.json({ error: "No items" }); return; }
-    const date = istDate(forToday ? 0 : 1);
-    const ok = await req.vault!.appendEntry(
-      `Todos/${date}.md`,
-      `# Tasks — ${date}\n\n`,
-      items.map((t: string) => `- [ ] ${t}`).join("\n")
-    );
+    // explicitDate lets the weekly grid add a task to any visible day (or
+    // "someday"); forToday/tomorrow is the older two-option shorthand the
+    // existing Tasks screen still uses.
+    const date = explicitDate || istDate(forToday ? 0 : 1);
+    const ok = await addTasks(req.vault!, date, items);
     res.json({ ok, date, added: items.length });
   } catch (e: any) {
     res.json({ error: e.message });
@@ -78,13 +77,72 @@ app.post("/api/tasks", requireAuth, requireVault, async (req, res) => {
 
 app.post("/api/tasks/done", requireAuth, requireVault, async (req, res) => {
   try {
-    const { which, undo } = req.body ?? {};
+    const { which, undo, date } = req.body ?? {};
     const nums: number[] = Array.isArray(which) ? which : [which];
-    const result = await markDone(req.vault!, istDate(0), nums, undo ?? false);
-    if (!result) { res.json({ error: "No tasks today" }); return; }
+    const result = await markDone(req.vault!, date || istDate(0), nums, undo ?? false);
+    if (!result) { res.json({ error: "No tasks" }); return; }
     res.json({ ok: result.ok, done: result.done, total: result.total });
   } catch (e: any) {
     res.json({ error: e.message });
+  }
+});
+
+app.post("/api/tasks/delete", requireAuth, requireVault, async (req, res) => {
+  try {
+    const { date, index } = req.body ?? {};
+    if (!date || !index) { res.json({ error: "date and index required" }); return; }
+    const result = await deleteTask(req.vault!, date, Number(index));
+    if (!result) { res.json({ error: "Not found" }); return; }
+    res.json({ ok: result.ok });
+  } catch (e: any) {
+    res.json({ error: e.message });
+  }
+});
+
+app.post("/api/tasks/move", requireAuth, requireVault, async (req, res) => {
+  try {
+    const { fromDate, index, toDate } = req.body ?? {};
+    if (!fromDate || !index || !toDate) { res.json({ error: "fromDate, index and toDate required" }); return; }
+    const ok = await moveTask(req.vault!, fromDate, Number(index), toDate);
+    res.json({ ok });
+  } catch (e: any) {
+    res.json({ error: e.message });
+  }
+});
+
+// One round trip for the whole weekly grid: 7 day columns + the
+// "someday" backlog, instead of 8 separate /api/tasks calls.
+app.get("/api/tasks/week", requireAuth, requireVault, async (req, res) => {
+  try {
+    const start = qp(req.query.start, istDate(0));
+    const dates = [...Array(7)].map((_, i) => {
+      const d = new Date(start + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + i);
+      return d.toISOString().slice(0, 10);
+    });
+    const [someday, ...days] = await Promise.all([
+      loadTasks(req.vault!, "someday"),
+      ...dates.map(d => loadTasks(req.vault!, d)),
+    ]);
+    res.json({ dates, days, someday });
+  } catch (e: any) {
+    res.json({ error: e.message, dates: [], days: [], someday: [] });
+  }
+});
+
+// The monthly calendar: every day in the given month with its task
+// titles — free-tier version is task-only (no gym/money/habit overlay).
+app.get("/api/tasks/month", requireAuth, requireVault, async (req, res) => {
+  try {
+    const ym = qp(req.query.month, istDate(0).slice(0, 7));
+    const [y, m] = ym.split("-").map(Number);
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const dates = [...Array(daysInMonth)].map((_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`);
+    const results = await Promise.all(dates.map(d => loadTasks(req.vault!, d)));
+    const days = dates.map((d, i) => ({ date: d, tasks: results[i] }));
+    res.json({ month: ym, days });
+  } catch (e: any) {
+    res.json({ error: e.message, month: "", days: [] });
   }
 });
 
@@ -303,6 +361,37 @@ app.get("/api/habits", requireAuth, requireVault, async (req, res) => {
     res.json({ days, grid });
   } catch {
     res.json({ days: [], grid: [] });
+  }
+});
+
+// A GitHub-style contribution graph: total habit logs (any habit) per
+// day for the trailing ~53 weeks, aligned so the grid always starts on
+// a Sunday — the frontend just lays this flat array into 7-row columns.
+app.get("/api/habits/heatmap", requireAuth, requireVault, async (req, res) => {
+  try {
+    const RANGE_DAYS = 371;
+    const todayStr = istDate(0);
+    const endDate = new Date(todayStr + "T00:00:00Z");
+    const start = new Date(endDate);
+    start.setUTCDate(start.getUTCDate() - (RANGE_DAYS - 1));
+    start.setUTCDate(start.getUTCDate() - start.getUTCDay()); // back up to the Sunday on/before start
+
+    const months = new Set<string>();
+    for (const d = new Date(start); d <= endDate; d.setUTCDate(d.getUTCDate() + 1)) {
+      months.add(d.toISOString().slice(0, 7));
+    }
+    const logs = await loadHabits(req.vault!, [...months]);
+    const counts: Record<string, number> = {};
+    for (const log of logs) counts[log.date] = (counts[log.date] || 0) + 1;
+
+    const days: { date: string; count: number }[] = [];
+    for (const d = new Date(start); d <= endDate; d.setUTCDate(d.getUTCDate() + 1)) {
+      const ds = d.toISOString().slice(0, 10);
+      days.push({ date: ds, count: counts[ds] || 0 });
+    }
+    res.json({ days, today: todayStr });
+  } catch (e: any) {
+    res.json({ days: [], error: e.message });
   }
 });
 

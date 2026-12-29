@@ -28,6 +28,62 @@ export async function loadTasks(vault: VaultAdapter, date: string): Promise<Task
   return f ? parseTasks(f.content) : [];
 }
 
+// "someday" is just another date-shaped file (Todos/someday.md) — the
+// undated backlog column in the weekly grid. Every function here already
+// takes `date` as an opaque string, so reusing it needs no special-casing.
+export async function addTasks(vault: VaultAdapter, date: string, items: string[]): Promise<boolean> {
+  return vault.appendEntry(
+    `Todos/${date}.md`,
+    `# Tasks — ${date}\n\n`,
+    items.map(t => `- [ ] ${t}`).join("\n")
+  );
+}
+
+export async function deleteTask(vault: VaultAdapter, date: string, index: number): Promise<{ ok: boolean } | null> {
+  const f = await vault.read(`Todos/${date}.md`);
+  if (!f) return null;
+  let n = 0;
+  const lines = f.content
+    .split("\n")
+    .filter(l => !l.startsWith("**Result:**"))
+    .filter(l => {
+      const m = l.match(TASK_LINE);
+      if (!m) return true;
+      n++;
+      return n !== index;
+    });
+  const ok = await vault.write(`Todos/${date}.md`, lines.join("\n").trimEnd(), false);
+  return { ok };
+}
+
+// Moves one task (1-based position within its day, same numbering as
+// markDone) from one date file to another, preserving its done state.
+export async function moveTask(vault: VaultAdapter, fromDate: string, index: number, toDate: string): Promise<boolean> {
+  if (fromDate === toDate) return true;
+  const f = await vault.read(`Todos/${fromDate}.md`);
+  if (!f) return false;
+  let n = 0;
+  let moved: { text: string; done: boolean } | null = null;
+  const lines = f.content
+    .split("\n")
+    .filter(l => !l.startsWith("**Result:**"))
+    .filter(l => {
+      const m = l.match(TASK_LINE);
+      if (!m) return true;
+      n++;
+      if (n === index) { moved = { text: m[2], done: m[1].toLowerCase() === "x" }; return false; }
+      return true;
+    });
+  if (!moved) return false;
+  await vault.write(`Todos/${fromDate}.md`, lines.join("\n").trimEnd(), false);
+  await vault.appendEntry(
+    `Todos/${toDate}.md`,
+    `# Tasks — ${toDate}\n\n`,
+    `- [${(moved as { text: string; done: boolean }).done ? "x" : " "}] ${(moved as { text: string; done: boolean }).text}`
+  );
+  return true;
+}
+
 export async function markDone(
   vault: VaultAdapter,
   date: string,
