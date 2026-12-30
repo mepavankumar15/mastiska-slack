@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — Mastiska</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<style>
+:root{
+  --bg:#000000;--surface:#121212;--surface2:#1a1a1a;--surface3:#232323;
+  --border:#232323;--border-strong:#333333;
+  --accent:#ff8a3d;--accent-2:#ffb37a;--accent-soft:rgba(255,138,61,.16);
+  --text:#ffffff;--muted:#96959b;--muted-dim:#5a5960;
+  --r:24px;--r-sm:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+header.top{display:flex;align-items:center;gap:10px;padding:8px 0 26px}
+header.top img{width:32px;height:32px;border-radius:9px}
+header.top .nm{font-weight:800;font-size:18px}
+header.top .nm i{font-style:italic;font-weight:400;color:var(--accent)}
+header.top a.home{margin-left:auto;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--border);padding:7px 14px;border-radius:var(--r-pill)}
+h1{font-size:28px;font-weight:800;margin-bottom:6px}
+.updated{color:var(--muted-dim);font-size:13px;margin-bottom:28px}
+h2{font-size:18px;font-weight:700;margin:30px 0 10px;color:var(--text)}
+h3{font-size:15px;font-weight:700;margin:18px 0 6px;color:var(--accent-2)}
+p,li{color:#d8d7dc;font-size:14.5px;margin-bottom:10px}
+ul,ol{padding-left:20px;margin-bottom:12px}
+strong{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:18px 20px;margin:16px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+footer.legalfoot{margin-top:50px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:16px;font-size:13px}
+footer.legalfoot a{color:var(--muted);text-decoration:none}
+footer.legalfoot a:hover{color:var(--accent)}
+
+/* Pricing page */
+.plans{display:grid;grid-template-columns:1fr;gap:16px;margin:26px 0}
+@media(min-width:620px){.plans{grid-template-columns:1fr 1fr}}
+.plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px 24px;display:flex;flex-direction:column}
+.plan.plus{border-color:var(--accent);background:linear-gradient(180deg,rgba(255,138,61,.08),var(--surface) 40%)}
+.plan .pname{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.plan.plus .pname{color:var(--accent)}
+.plan .price{font-size:34px;font-weight:800;margin:10px 0 2px}
+.plan .price small{font-size:14px;font-weight:500;color:var(--muted)}
+.plan .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d8d7dc;margin-bottom:10px}
+.plan li svg{flex-shrink:0;margin-top:2px;color:var(--accent)}
+.plan .cta{margin-top:auto;display:block;text-align:center;padding:12px;border-radius:var(--r-pill);text-decoration:none;font-weight:700;font-size:14px}
+.plan.free .cta{background:var(--surface3);color:var(--text)}
+.plan.plus .cta{background:var(--accent);color:#1a0d02}
+.billing-toggle{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px;width:max-content;margin:0 auto 24px}
+.billing-toggle button{border:none;background:none;color:var(--muted);padding:8px 18px;border-radius:var(--r-pill);font-size:13px;font-weight:600;cursor:pointer}
+.billing-toggle button.on{background:var(--accent);color:#1a0d02}
+.faq-q{font-weight:700;margin-top:18px;margin-bottom:4px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/icon-192.png" alt="">
+    <span class="nm">Masti<i>ska</i></span>
+    <a class="home" href="/">Open app</a>
+  </header>
+
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 30 December 2026</p>
+
+  <p>Mastiska ("Mastiska", "we", "us") is a personal productivity dashboard. This policy explains what data we collect, how we use it, and the choices you have. By using Mastiska you agree to the practices described here.</p>
+
+  <h2>1. What Mastiska stores, and where</h2>
+  <p>Mastiska is built around a <strong>bring-your-own-storage</strong> model: your actual content — tasks, habits, notes, gym logs, expenses, reminders and everything else you create in the app — is written as plain files to <strong>your own</strong> GitHub repository, Obsidian vault, or Google Drive, whichever you connect. We do not keep a separate copy of that content on our servers; our server reads and writes to your storage on your behalf, using the access token you grant us.</p>
+  <p>On our own servers we store only the minimum account data needed to run the service:</p>
+  <ul>
+    <li>Your email address and name, from Google or GitHub sign-in</li>
+    <li>Which storage provider you connected, and the access token for it</li>
+    <li>Your AI provider choice and the API key you provide (encrypted at rest), if you set one</li>
+    <li>Your subscription plan and billing status, and your Dodo Payments customer/subscription IDs if you've purchased Mastiska Plus</li>
+    <li>Push-notification subscription details, if you enable push notifications</li>
+  </ul>
+
+  <h2>2. Your AI API key</h2>
+  <p>If you turn on AI features (Ask your vault, auto-categorize, weekly review), you must provide your own API key for a provider of your choice (Groq, OpenAI, Claude, Gemini, OpenRouter, or a custom OpenAI-compatible endpoint). We store that key encrypted and use it only to make requests to that provider on your behalf when you trigger an AI feature. We never use your key for anything other than serving your own requests, and we never share it with anyone.</p>
+
+  <h2>3. Payments</h2>
+  <p>Subscription payments for Mastiska Plus are processed by <strong>Dodo Payments</strong>. We do not receive or store your card or UPI details — Dodo Payments handles that directly and shares with us only what's needed to activate your subscription (your plan, renewal date, and a customer/subscription ID). See Dodo Payments' own privacy policy for how they handle your payment data.</p>
+
+  <h2>4. Cookies and local storage</h2>
+  <p>Mastiska uses a small session cookie to keep you signed in, and browser local storage on your device to remember in-progress state (like an unfinished Pomodoro session) so it survives a page reload. We don't use third-party advertising or tracking cookies.</p>
+
+  <h2>5. How we use your data</h2>
+  <ul>
+    <li>To operate the app — reading/writing your vault, running AI requests you trigger, and billing your subscription</li>
+    <li>To send you push notifications you've explicitly opted into</li>
+    <li>To respond if you email us for support</li>
+  </ul>
+  <p>We do not sell your data, and we do not use your vault content to train any model.</p>
+
+  <h2>6. Data retention and deletion</h2>
+  <p>Your actual content lives in your own GitHub/Obsidian/Google Drive storage and is retained for as long as you keep it there — deleting it is entirely in your control. Account data on our servers (email, tokens, plan) is kept while your account is active. To delete your account and all associated data on our servers, email <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a> and we'll process the request within 30 days.</p>
+
+  <h2>7. Your rights</h2>
+  <p>You can request a copy of the account data we hold about you, ask us to correct it, or ask us to delete it, at any time by emailing <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a>. You can also disconnect your storage provider or revoke our access token directly from GitHub/Google's own account settings at any time.</p>
+
+  <h2>8. Changes to this policy</h2>
+  <p>If we make material changes to this policy, we'll update the "Last updated" date above and, where appropriate, notify you in the app.</p>
+
+  <h2>9. Contact</h2>
+  <p>Questions about this policy or your data: <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a>.</p>
+
+  <footer class="legalfoot">
+    <a href="/">Home</a>
+    <a href="/pricing.html">Pricing</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms &amp; Guidelines</a>
+    <a href="/refund.html">Refund Policy</a>
+  </footer>
+</div>
+</body>
+</html>

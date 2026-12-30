@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — Mastiska</title>
+<meta name="description" content="Mastiska pricing: use it free forever, or upgrade to Mastiska Plus for $4/month or $36/year.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<style>
+:root{
+  --bg:#000000;--surface:#121212;--surface2:#1a1a1a;--surface3:#232323;
+  --border:#232323;--border-strong:#333333;
+  --accent:#ff8a3d;--accent-2:#ffb37a;--accent-soft:rgba(255,138,61,.16);
+  --text:#ffffff;--muted:#96959b;--muted-dim:#5a5960;
+  --r:24px;--r-sm:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+header.top{display:flex;align-items:center;gap:10px;padding:8px 0 26px}
+header.top img{width:32px;height:32px;border-radius:9px}
+header.top .nm{font-weight:800;font-size:18px}
+header.top .nm i{font-style:italic;font-weight:400;color:var(--accent)}
+header.top a.home{margin-left:auto;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--border);padding:7px 14px;border-radius:var(--r-pill)}
+h1{font-size:28px;font-weight:800;margin-bottom:6px}
+.updated{color:var(--muted-dim);font-size:13px;margin-bottom:28px}
+h2{font-size:18px;font-weight:700;margin:30px 0 10px;color:var(--text)}
+h3{font-size:15px;font-weight:700;margin:18px 0 6px;color:var(--accent-2)}
+p,li{color:#d8d7dc;font-size:14.5px;margin-bottom:10px}
+ul,ol{padding-left:20px;margin-bottom:12px}
+strong{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:18px 20px;margin:16px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+footer.legalfoot{margin-top:50px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:16px;font-size:13px}
+footer.legalfoot a{color:var(--muted);text-decoration:none}
+footer.legalfoot a:hover{color:var(--accent)}
+
+/* Pricing page */
+.plans{display:grid;grid-template-columns:1fr;gap:16px;margin:26px 0}
+@media(min-width:620px){.plans{grid-template-columns:1fr 1fr}}
+.plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px 24px;display:flex;flex-direction:column}
+.plan.plus{border-color:var(--accent);background:linear-gradient(180deg,rgba(255,138,61,.08),var(--surface) 40%)}
+.plan .pname{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.plan.plus .pname{color:var(--accent)}
+.plan .price{font-size:34px;font-weight:800;margin:10px 0 2px}
+.plan .price small{font-size:14px;font-weight:500;color:var(--muted)}
+.plan .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d8d7dc;margin-bottom:10px}
+.plan li svg{flex-shrink:0;margin-top:2px;color:var(--accent)}
+.plan .cta{margin-top:auto;display:block;text-align:center;padding:12px;border-radius:var(--r-pill);text-decoration:none;font-weight:700;font-size:14px}
+.plan.free .cta{background:var(--surface3);color:var(--text)}
+.plan.plus .cta{background:var(--accent);color:#1a0d02}
+.billing-toggle{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px;width:max-content;margin:0 auto 24px}
+.billing-toggle button{border:none;background:none;color:var(--muted);padding:8px 18px;border-radius:var(--r-pill);font-size:13px;font-weight:600;cursor:pointer}
+.billing-toggle button.on{background:var(--accent);color:#1a0d02}
+.faq-q{font-weight:700;margin-top:18px;margin-bottom:4px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/icon-192.png" alt="">
+    <span class="nm">Masti<i>ska</i></span>
+    <a class="home" href="/">Open app</a>
+  </header>
+
+  <h1>Simple, honest pricing</h1>
+  <p class="updated">Mastiska is bring-your-own: you connect your own GitHub/Obsidian vault (or Google Drive) for storage and your own AI API key. We never charge for storage or AI usage — your subscription only pays for the app itself.</p>
+
+  <div class="plans">
+    <div class="plan free">
+      <div class="pname">Free</div>
+      <div class="price">$0</div>
+      <div class="sub">Forever — no card required</div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Tasks, Habits, Gym, Money &amp; Notes</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Your own GitHub/Obsidian vault or Google Drive</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Your own AI key for Ask-your-vault &amp; auto-categorize</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Pomodoro timer (Digital &amp; Minimal themes)</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 30 days of search history</li>
+      </ul>
+      <a class="cta" href="/">Get started free</a>
+    </div>
+    <div class="plan plus">
+      <div class="pname">Mastiska Plus</div>
+      <div class="price">$4<small>/month</small></div>
+      <div class="sub">or $36/year (save 25%)</div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Everything in Free</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Push notifications &amp; reminders</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> All Pomodoro themes (Flip, iOS Round) + fullscreen mode</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> AI weekly review of your week</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Unlimited search history</li>
+      </ul>
+      <a class="cta" href="/">Upgrade in Settings</a>
+    </div>
+  </div>
+
+  <h2>How billing works</h2>
+  <p>Mastiska Plus is a recurring subscription billed either monthly ($4) or yearly ($36). You choose the plan from the Settings screen once you're signed in, and payment is handled by <strong>Dodo Payments</strong>, our payment processor. Dodo Payments may act as the merchant of record for your purchase, meaning the charge on your statement may show their name rather than "Mastiska".</p>
+  <p>Your subscription renews automatically at the end of each billing period until you cancel. You can manage or cancel your subscription at any time from <strong>Settings → Manage subscription</strong>, which opens a secure Dodo-hosted billing portal.</p>
+
+  <h2>Frequently asked</h2>
+  <div class="faq-q">Do I need to pay to use Mastiska at all?</div>
+  <p>No. The Free plan is fully functional and free forever — Plus only unlocks a handful of extra conveniences listed above.</p>
+  <div class="faq-q">Can I cancel anytime?</div>
+  <p>Yes. Cancelling stops future renewals immediately from the billing portal; see our <a href="/refund.html">Refund Policy</a> for what happens to the current billing period.</p>
+  <div class="faq-q">What payment methods are supported?</div>
+  <p>Dodo Payments supports major cards and UPI, depending on your region.</p>
+  <div class="faq-q">Who do I contact about billing?</div>
+  <p>Email <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a> and we'll help directly.</p>
+
+  <footer class="legalfoot">
+    <a href="/">Home</a>
+    <a href="/pricing.html">Pricing</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms &amp; Guidelines</a>
+    <a href="/refund.html">Refund Policy</a>
+  </footer>
+</div>
+</body>
+</html>

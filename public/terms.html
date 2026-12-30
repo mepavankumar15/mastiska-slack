@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms &amp; Guidelines — Mastiska</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<style>
+:root{
+  --bg:#000000;--surface:#121212;--surface2:#1a1a1a;--surface3:#232323;
+  --border:#232323;--border-strong:#333333;
+  --accent:#ff8a3d;--accent-2:#ffb37a;--accent-soft:rgba(255,138,61,.16);
+  --text:#ffffff;--muted:#96959b;--muted-dim:#5a5960;
+  --r:24px;--r-sm:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+header.top{display:flex;align-items:center;gap:10px;padding:8px 0 26px}
+header.top img{width:32px;height:32px;border-radius:9px}
+header.top .nm{font-weight:800;font-size:18px}
+header.top .nm i{font-style:italic;font-weight:400;color:var(--accent)}
+header.top a.home{margin-left:auto;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--border);padding:7px 14px;border-radius:var(--r-pill)}
+h1{font-size:28px;font-weight:800;margin-bottom:6px}
+.updated{color:var(--muted-dim);font-size:13px;margin-bottom:28px}
+h2{font-size:18px;font-weight:700;margin:30px 0 10px;color:var(--text)}
+h3{font-size:15px;font-weight:700;margin:18px 0 6px;color:var(--accent-2)}
+p,li{color:#d8d7dc;font-size:14.5px;margin-bottom:10px}
+ul,ol{padding-left:20px;margin-bottom:12px}
+strong{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:18px 20px;margin:16px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+footer.legalfoot{margin-top:50px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:16px;font-size:13px}
+footer.legalfoot a{color:var(--muted);text-decoration:none}
+footer.legalfoot a:hover{color:var(--accent)}
+
+/* Pricing page */
+.plans{display:grid;grid-template-columns:1fr;gap:16px;margin:26px 0}
+@media(min-width:620px){.plans{grid-template-columns:1fr 1fr}}
+.plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px 24px;display:flex;flex-direction:column}
+.plan.plus{border-color:var(--accent);background:linear-gradient(180deg,rgba(255,138,61,.08),var(--surface) 40%)}
+.plan .pname{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.plan.plus .pname{color:var(--accent)}
+.plan .price{font-size:34px;font-weight:800;margin:10px 0 2px}
+.plan .price small{font-size:14px;font-weight:500;color:var(--muted)}
+.plan .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d8d7dc;margin-bottom:10px}
+.plan li svg{flex-shrink:0;margin-top:2px;color:var(--accent)}
+.plan .cta{margin-top:auto;display:block;text-align:center;padding:12px;border-radius:var(--r-pill);text-decoration:none;font-weight:700;font-size:14px}
+.plan.free .cta{background:var(--surface3);color:var(--text)}
+.plan.plus .cta{background:var(--accent);color:#1a0d02}
+.billing-toggle{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px;width:max-content;margin:0 auto 24px}
+.billing-toggle button{border:none;background:none;color:var(--muted);padding:8px 18px;border-radius:var(--r-pill);font-size:13px;font-weight:600;cursor:pointer}
+.billing-toggle button.on{background:var(--accent);color:#1a0d02}
+.faq-q{font-weight:700;margin-top:18px;margin-bottom:4px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/icon-192.png" alt="">
+    <span class="nm">Masti<i>ska</i></span>
+    <a class="home" href="/">Open app</a>
+  </header>
+
+  <h1>Terms of Service &amp; Guidelines</h1>
+  <p class="updated">Last updated: 30 December 2026</p>
+
+  <p>These terms govern your use of Mastiska (the "Service"), a personal productivity dashboard available at mastiska.onrender.com. By creating an account or using the Service you agree to these terms.</p>
+
+  <h2>1. The Service</h2>
+  <p>Mastiska lets you connect your own storage (a GitHub repository, Obsidian vault, or Google Drive) and, optionally, your own AI API key, to run a personal dashboard for tasks, habits, gym, money, notes and related features. We provide the application; you provide the storage and, if you choose, the AI key.</p>
+
+  <h2>2. Your account</h2>
+  <ul>
+    <li>You must sign in with a valid Google or GitHub account and be at least 13 years old to use Mastiska.</li>
+    <li>You're responsible for keeping your account credentials and connected access tokens secure.</li>
+    <li>You're responsible for the content you store through Mastiska in your own connected vault — we don't review or moderate it.</li>
+  </ul>
+
+  <h2>3. Acceptable use</h2>
+  <p>You agree not to:</p>
+  <ul>
+    <li>Use the Service for anything unlawful, or to store or distribute content that infringes someone else's rights</li>
+    <li>Attempt to disrupt, overload, or gain unauthorized access to the Service or other users' accounts</li>
+    <li>Reverse-engineer the Service to bypass plan restrictions or billing</li>
+    <li>Use another person's AI API key or payment details without authorization</li>
+  </ul>
+  <p>We may suspend or terminate accounts that violate these guidelines.</p>
+
+  <h2>4. Plans and billing</h2>
+  <p>Mastiska offers a Free plan and a paid Mastiska Plus plan, billed monthly or yearly. Full pricing is on our <a href="/pricing.html">Pricing page</a>. Payments are processed by Dodo Payments; by subscribing you also agree to Dodo Payments' terms for the transaction. Subscriptions renew automatically until cancelled — see our <a href="/refund.html">Refund Policy</a> for cancellation and refund details.</p>
+
+  <h2>5. Your content and our access</h2>
+  <p>You own everything you store through Mastiska. We access your connected storage and AI key only to provide the features you use, and never to claim ownership of, sell, or train models on your content. You can revoke our access at any time by disconnecting the storage provider in your account settings or in the provider's own app permissions.</p>
+
+  <h2>6. Service availability</h2>
+  <p>Mastiska is provided "as is." We aim for high availability but don't guarantee the Service will be uninterrupted, error-free, or available at all times. Features that depend on a third party (your storage provider, your AI provider, Dodo Payments) depend on that third party's own availability too.</p>
+
+  <h2>7. Limitation of liability</h2>
+  <p>To the fullest extent permitted by law, Mastiska and its operator are not liable for indirect, incidental, or consequential damages arising from your use of the Service, including loss of data stored in your own connected vault (which we recommend you back up independently, as you would any cloud storage).</p>
+
+  <h2>8. Termination</h2>
+  <p>You may stop using Mastiska and delete your account at any time by emailing <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a>. We may suspend or terminate your account for violation of these terms or non-payment of a subscription.</p>
+
+  <h2>9. Changes to these terms</h2>
+  <p>We may update these terms from time to time. Material changes will be reflected by updating the "Last updated" date above.</p>
+
+  <h2>10. Governing law</h2>
+  <p>These terms are governed by the laws of India, without regard to conflict-of-law principles.</p>
+
+  <h2>11. Contact</h2>
+  <p>Questions about these terms: <a href="mailto:mepavankumar15@gmail.com">mepavankumar15@gmail.com</a>.</p>
+
+  <footer class="legalfoot">
+    <a href="/">Home</a>
+    <a href="/pricing.html">Pricing</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms &amp; Guidelines</a>
+    <a href="/refund.html">Refund Policy</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -188,6 +188,16 @@ select option{background:var(--surface2);color:var(--text)}
 .wk-col.today .wk-col-h .dname{color:var(--accent)}
 .wk-col-h .dnum{display:block;font-size:17px;font-weight:700;color:var(--text);margin-top:2px}
 .wk-col.today .wk-col-h .dnum{color:var(--accent)}
+.wk-today-jump{display:block;margin:0 auto 4px;background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 0}
+.wk-load-more{text-align:center;padding:4px 0 14px;color:var(--muted-dim);font-size:12.5px;cursor:pointer}
+.wk-vlist{display:flex;flex-direction:column}
+.wk-day-row{padding:14px 0 20px}
+.wk-day-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:10px;margin-bottom:2px;border-bottom:2px solid var(--border-strong)}
+.wk-day-date{font-size:19px;font-weight:800;color:var(--text)}
+.wk-day-label{font-size:13px;font-weight:600;color:var(--muted)}
+.wk-day-row.today .wk-day-head{border-bottom-color:var(--accent)}
+.wk-day-row.today .wk-day-date,.wk-day-row.today .wk-day-label{color:var(--accent)}
+.wk-day-tasks{display:flex;flex-direction:column;min-height:4px}
 .wk-chips{display:flex;flex-direction:column;min-height:8px}
 .wk-chip{display:flex;align-items:center;gap:7px;padding:9px 0;font-size:13.5px;border-bottom:1px solid var(--border)}
 .wk-chip.done{opacity:.45}
@@ -304,6 +314,10 @@ select option{background:var(--surface2);color:var(--text)}
   .land-head{font-size:clamp(58px,6.2vw,86px)}
 }
 .land-tsec{margin-top:68px}
+.land-foot-links{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:60px;padding:24px 0;border-top:1px solid var(--border);font-size:13px}
+.land-foot-links a{color:var(--muted);text-decoration:none}
+.land-foot-links a:hover{color:var(--accent)}
+.land-foot-links .land-copy{margin-left:auto;color:var(--muted-dim)}
 .land-tsec-label{font-size:11px;letter-spacing:.09em;color:var(--muted-dim);text-transform:uppercase;font-weight:600;margin-bottom:18px}
 .land-tgrid{display:flex;flex-direction:column;gap:14px}
 .tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:20px}
@@ -573,6 +587,14 @@ select option{background:var(--surface2);color:var(--text)}
         </div>
       </div>
     </div>
+
+    <div class="land-foot-links">
+      <a href="/pricing.html">Pricing</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms &amp; Guidelines</a>
+      <a href="/refund.html">Refund Policy</a>
+      <span class="land-copy">&copy; 2026 Mastiska</span>
+    </div>
   </div>
 </div>
 
@@ -718,12 +740,9 @@ select option{background:var(--surface2);color:var(--text)}
         <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 12.3l2.3 2.3 4.7-5"/></svg>Tasks</h2>
         <button class="a" onclick="go('month')">Month view</button>
       </div>
-      <div class="wk-head">
-        <button class="wk-nav" onclick="shiftWeek(-1)" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="wk-label mono" id="wk-range" onclick="jumpToToday()">This week</button>
-        <button class="wk-nav" onclick="shiftWeek(1)" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-      <div class="wk-grid" id="wk-grid"><div class="sp">Loading…</div></div>
+      <button type="button" class="wk-today-jump" id="wk-today-jump" onclick="jumpToToday()">Jump to today</button>
+      <div class="wk-load-more" id="wk-load-more" onclick="wkLoadEarlier()">Load earlier days</div>
+      <div class="wk-vlist" id="wk-vlist"><div class="sp">Loading…</div></div>
       <div class="wk-someday" id="wk-someday"></div>
     </div>
 
@@ -1163,6 +1182,12 @@ select option{background:var(--surface2);color:var(--text)}
       <div class="r2" style="margin-top:16px;grid-template-columns:1fr 1fr">
         <button class="btn g" onclick="go('guide')" style="margin:0">Open guide</button>
         <button class="btn d" onclick="logout()" style="margin:0">Sign out</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:20px;font-size:12.5px">
+        <a href="/pricing.html" style="color:var(--muted)">Pricing</a>
+        <a href="/privacy.html" style="color:var(--muted)">Privacy Policy</a>
+        <a href="/terms.html" style="color:var(--muted)">Terms &amp; Guidelines</a>
+        <a href="/refund.html" style="color:var(--muted)">Refund Policy</a>
       </div>
     </div>
 
@@ -1702,8 +1727,10 @@ pomoInitCards();
 
 // ── Tasks: weekly grid (Tweek-style day columns + a Someday backlog) ──
 var WK_DOW=['MON','TUE','WED','THU','FRI','SAT','SUN'];
-var weekStart=mondayOf(istToday());
-var weekDays=[]; // the 7 dates currently on screen, filled by loadWeekGrid()
+var DOW_SHORT=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var MONTH_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var vlistDates=[]; // ascending ISO date strings currently rendered (excludes "someday")
+var vlistLoading=false;
 var wkPending=null; // {date,index} for the task the move-menu is open on
 function istToday(){ return new Date(Date.now()+5.5*3600000).toISOString().slice(0,10); }
 function mondayOf(dateStr){
@@ -1717,32 +1744,95 @@ function addDaysStr(dateStr,n){
   d.setUTCDate(d.getUTCDate()+n);
   return d.toISOString().slice(0,10);
 }
-function shiftWeek(delta){ weekStart=addDaysStr(weekStart,delta*7); loadWeekGrid(); }
-function jumpToToday(){ weekStart=mondayOf(istToday()); loadWeekGrid(); }
+function dowOf(dateStr){ return (new Date(dateStr+'T00:00:00Z').getUTCDay()+6)%7; }
+function wkDayLabelHtml(date){
+  var dnum=parseInt(date.slice(8,10),10),mon=MONTH_SHORT[parseInt(date.slice(5,7),10)-1];
+  return mon+' '+dnum;
+}
+async function wkFetchDays(dates){
+  // Pull consecutive-7-day chunks from /tasks/week and stitch them into a flat {date:tasks[]} map.
+  var chunks=[];
+  for(var i=0;i<dates.length;i+=7)chunks.push(dates[i]);
+  var results=await Promise.all(chunks.map(function(start){return api('GET','/tasks/week?start='+start);}));
+  var map={};
+  results.forEach(function(r){
+    if(!r||!r.dates)return;
+    r.dates.forEach(function(dt,i){ map[dt]=(r.days&&r.days[i])||[]; });
+  });
+  return map;
+}
+function wkDayRowHtml(date,tasks,today){
+  return '<div class="wk-day-row'+(date===today?' today':'')+'" data-date="'+date+'">'
+    +'<div class="wk-day-head"><span class="wk-day-date">'+wkDayLabelHtml(date)+'</span>'
+    +'<span class="wk-day-label">'+(date===today?'Today':DOW_SHORT[dowOf(date)])+'</span></div>'
+    +'<div class="wk-day-tasks">'+(tasks.length?tasks.map(function(t,ti){return wkChipHtml(date,ti+1,t);}).join(''):'')+'</div>'
+    +wkAddHtml(date)
+    +'</div>';
+}
 async function loadWeekGrid(){
   pomoRender();
-  var d=await api('GET','/tasks/week?start='+weekStart);
-  if(!d)return;
-  weekDays=d.dates||[];
   var today=istToday();
-  var first=weekDays[0],last=weekDays[6];
-  document.getElementById('wk-range').textContent=weekStart===mondayOf(today)?'This week':fmtDateShort(first)+' – '+fmtDateShort(last);
-  var cols=weekDays.map(function(date,i){
-    var tasks=(d.days&&d.days[i])||[];
-    var dnum=parseInt(date.slice(8),10);
-    return '<div class="wk-col'+(date===today?' today':'')+'" data-date="'+date+'">'
-      +'<div class="wk-col-h"><span class="dname">'+WK_DOW[i]+'</span><span class="dnum mono">'+dnum+'</span></div>'
-      +'<div class="wk-chips">'+(tasks.length?tasks.map(function(t,ti){return wkChipHtml(date,ti+1,t);}).join(''):'')+'</div>'
-      +wkAddHtml(date)
-      +'</div>';
-  }).join('');
-  document.getElementById('wk-grid').innerHTML=cols;
-  var somedayTasks=d.someday||[];
+  var dates=[];
+  for(var i=-3;i<=24;i++)dates.push(addDaysStr(today,i));
+  vlistDates=dates;
+  var list=document.getElementById('wk-vlist');
+  list.innerHTML='<div class="sp">Loading…</div>';
+  var map=await wkFetchDays(dates);
+  list.innerHTML=dates.map(function(d){return wkDayRowHtml(d,map[d]||[],today);}).join('');
+  loadSomedayList();
+  requestAnimationFrame(function(){
+    var row=list.querySelector('.wk-day-row.today');
+    if(row)row.scrollIntoView({block:'start'});
+  });
+}
+async function loadSomedayList(){
+  var r=await api('GET','/tasks/week?start='+istToday());
+  var somedayTasks=(r&&r.someday)||[];
   document.getElementById('wk-someday').innerHTML=
     '<div class="wk-someday-h">Someday</div>'
     +'<div class="wk-chips">'+(somedayTasks.length?somedayTasks.map(function(t,ti){return wkChipHtml('someday',ti+1,t);}).join(''):'')+'</div>'
     +wkAddHtml('someday');
 }
+function jumpToToday(){
+  var list=document.getElementById('wk-vlist');
+  var row=list.querySelector('.wk-day-row.today');
+  if(row){row.scrollIntoView({block:'start'});return;}
+  loadWeekGrid();
+}
+async function wkLoadMore(){
+  if(vlistLoading||!vlistDates.length)return;
+  vlistLoading=true;
+  var last=vlistDates[vlistDates.length-1];
+  var more=[];
+  for(var i=1;i<=14;i++)more.push(addDaysStr(last,i));
+  var map=await wkFetchDays(more);
+  var today=istToday();
+  var list=document.getElementById('wk-vlist');
+  list.insertAdjacentHTML('beforeend',more.map(function(d){return wkDayRowHtml(d,map[d]||[],today);}).join(''));
+  vlistDates=vlistDates.concat(more);
+  vlistLoading=false;
+}
+async function wkLoadEarlier(){
+  if(vlistLoading||!vlistDates.length)return;
+  vlistLoading=true;
+  var first=vlistDates[0];
+  var earlier=[];
+  for(var i=14;i>=1;i--)earlier.push(addDaysStr(first,-i));
+  var map=await wkFetchDays(earlier);
+  var today=istToday();
+  var list=document.getElementById('wk-vlist');
+  var main=document.getElementById('main');
+  var prevHeight=list.scrollHeight,prevScroll=main.scrollTop;
+  list.insertAdjacentHTML('afterbegin',earlier.map(function(d){return wkDayRowHtml(d,map[d]||[],today);}).join(''));
+  vlistDates=earlier.concat(vlistDates);
+  main.scrollTop=prevScroll+(list.scrollHeight-prevHeight);
+  vlistLoading=false;
+}
+document.getElementById('main').addEventListener('scroll',function(){
+  if(!document.getElementById('s-tasks').classList.contains('on'))return;
+  var main=document.getElementById('main');
+  if(main.scrollTop+main.clientHeight>main.scrollHeight-400)wkLoadMore();
+});
 function wkChipHtml(date,index,t){
   // Tapping the text opens a small menu (move / delete); the circle is
   // the one always-visible action, same as Tweek's own row.
@@ -1762,23 +1852,38 @@ function wkShowAdd(date){
   box.classList.add('on');
   box.querySelector('input').focus();
 }
+async function wkRefreshDay(date){
+  if(date==='someday'){loadSomedayList();return;}
+  var idx=vlistDates.indexOf(date);
+  if(idx<0)return; // outside the loaded window — nothing visible to patch
+  var r=await api('GET','/tasks/week?start='+date);
+  var tasks=(r&&r.days&&r.days[0])||[];
+  var row=document.querySelector('.wk-day-row[data-date="'+date+'"]');
+  if(row)row.outerHTML=wkDayRowHtml(date,tasks,istToday());
+}
 async function wkAddTask(date,input){
   var text=input.value.trim();if(!text)return;
   var r=await api('POST','/tasks',{items:[text],date:date});
-  if(r?.ok){input.value='';loadWeekGrid();}else toast(r?.error||'Failed');
+  if(r?.ok){input.value='';wkRefreshDay(date);}else toast(r?.error||'Failed');
 }
 async function wkToggle(date,index,checked){
   await api('POST','/tasks/done',{which:[index],undo:!checked,date:date});
-  loadWeekGrid();
+  wkRefreshDay(date);
   if(typeof loadMonthGrid==='function'&&document.getElementById('s-month').classList.contains('on'))loadMonthGrid();
 }
 function wkOpenActions(ev,date,index){
   ev.stopPropagation();
   wkPending={date:date,index:index};
   var menu=document.getElementById('wk-move-menu');
-  var dayOpts=weekDays.map(function(d,i){return '<div class="wk-move-opt" onclick="wkMoveTo(\''+d+'\')">Move to '+WK_DOW[i]+' '+parseInt(d.slice(8),10)+'</div>';}).join('')
-    +(date!=='someday'?'<div class="wk-move-opt" onclick="wkMoveTo(\'someday\')">Move to Someday</div>':'');
-  menu.innerHTML='<div class="wk-move-opt wk-move-delete" onclick="wkDeleteFromMenu()">Delete</div>'+dayOpts;
+  var opts='';
+  if(date==='someday'){
+    opts='<div class="wk-move-opt" onclick="wkMoveTo(\''+istToday()+'\')">Move to Today</div>';
+  }else{
+    opts='<div class="wk-move-opt" onclick="wkMoveTo(\''+addDaysStr(date,1)+'\')">Move to tomorrow</div>'
+      +'<div class="wk-move-opt" onclick="wkMoveTo(\''+addDaysStr(date,7)+'\')">Move to next week</div>'
+      +'<div class="wk-move-opt" onclick="wkMoveTo(\'someday\')">Move to Someday</div>';
+  }
+  menu.innerHTML='<div class="wk-move-opt wk-move-delete" onclick="wkDeleteFromMenu()">Delete</div>'+opts;
   var r=ev.currentTarget.getBoundingClientRect();
   menu.style.top=(r.bottom+6)+'px';
   menu.style.left=Math.min(r.left,window.innerWidth-180)+'px';
@@ -1789,14 +1894,14 @@ async function wkDeleteFromMenu(){
   if(!wkPending)return;
   var p=wkPending;wkPending=null;
   var r=await api('POST','/tasks/delete',{date:p.date,index:p.index});
-  if(r?.ok)loadWeekGrid();else toast(r?.error||'Could not delete');
+  if(r?.ok)wkRefreshDay(p.date);else toast(r?.error||'Could not delete');
 }
 async function wkMoveTo(toDate){
   document.getElementById('wk-move-menu').classList.remove('on');
   if(!wkPending)return;
-  var r=await api('POST','/tasks/move',{fromDate:wkPending.date,index:wkPending.index,toDate:toDate});
-  wkPending=null;
-  if(r?.ok)loadWeekGrid();else toast(r?.error||'Could not move');
+  var p=wkPending;wkPending=null;
+  var r=await api('POST','/tasks/move',{fromDate:p.date,index:p.index,toDate:toDate});
+  if(r?.ok){wkRefreshDay(p.date);wkRefreshDay(toDate);}else toast(r?.error||'Could not move');
 }
 document.addEventListener('click',function(e){
   var menu=document.getElementById('wk-move-menu');
