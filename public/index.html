@@ -287,6 +287,12 @@ select option{background:var(--surface2);color:var(--text)}
 .land-nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:30px;flex-wrap:wrap;gap:10px}
 .land-nav .word{font-size:19px;margin-bottom:0}
 .land-signin{font-size:13.5px;color:var(--text);text-decoration:none;font-weight:600;padding:9px 18px;border-radius:var(--r-pill);border:1px solid var(--border-strong);white-space:nowrap}
+.land-nav-right{display:flex;align-items:center;gap:18px}
+.land-nav-link{font-size:13.5px;color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap}
+.land-nav-link:hover{color:var(--accent)}
+.auth-legal-links{display:flex;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.auth-legal-links a{font-size:12px;color:var(--muted-dim);text-decoration:none}
+.auth-legal-links a:hover{color:var(--accent)}
 .land-hero{display:flex;flex-direction:column;gap:36px;padding-top:4px}
 .land-kicker{font-size:12.5px;color:var(--accent-2);letter-spacing:.02em;font-weight:700}
 .land-head{font-family:var(--display);font-weight:400;line-height:.9;letter-spacing:.002em;font-size:clamp(42px,13vw,60px);color:var(--text);margin-top:6px}
@@ -544,7 +550,10 @@ select option{background:var(--surface2);color:var(--text)}
   <div class="land-wrap">
     <nav class="land-nav">
       <div class="word">Masti<em>ska</em></div>
-      <a class="land-signin" onclick="showScreen('login')">Sign in</a>
+      <div class="land-nav-right">
+        <a class="land-nav-link" href="/pricing.html">Pricing</a>
+        <a class="land-signin" onclick="showScreen('login')">Sign in</a>
+      </div>
     </nav>
 
     <div class="land-hero">
@@ -609,6 +618,7 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="em" id="li-err"></div>
     <div class="switch">New here? <a onclick="showScreen('signup')">Create an account</a></div>
     <div class="switch"><a onclick="showScreen('landing')">&larr; Back</a></div>
+    <div class="auth-legal-links"><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refund</a></div>
   </div>
 </div>
 
@@ -623,6 +633,7 @@ select option{background:var(--surface2);color:var(--text)}
     <div class="em" id="su-err"></div>
     <div class="switch">Already have an account? <a onclick="showScreen('login')">Sign in</a></div>
     <div class="switch"><a onclick="showScreen('landing')">&larr; Back</a></div>
+    <div class="auth-legal-links"><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refund</a></div>
   </div>
 </div>
 
